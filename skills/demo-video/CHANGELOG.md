@@ -1,5 +1,10 @@
 # Changelog — demo-video (formerly repo-walkthrough-video)
 
+## 4.3.1 — 2026-12-24
+- **Playwright is pinned** in `scripts/run.sh` (`playwright==1.66.0`). Unpinned, a new Playwright release
+  changes the capture tools, so every kept recording's reuse key changes and a whole video records again.
+  Raise the pin on purpose, as its own change, and expect a full re-record.
+
 ## 4.3.0 — 2026-11-24
 - **Outside services get a recorded setup chapter** (Slack, cloud consoles, OAuth apps, webhooks): the agent
   does on screen what it can alone, and the steps only the user can do (sign-in, codes, payment, approval) are
