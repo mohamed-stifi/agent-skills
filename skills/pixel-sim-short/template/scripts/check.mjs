@@ -2,6 +2,7 @@
 // usage: node scripts/check.mjs <slug>    exit 1 on errors; warnings are advice.
 import fs from 'node:fs';
 import path from 'node:path';
+import {autoSec as autoSec0, plain, words} from '../src/kit/durations.js';
 
 const slug = process.argv[2];
 if (!slug) { console.error('usage: node scripts/check.mjs <slug>'); process.exit(2); }
@@ -10,25 +11,11 @@ const ep = JSON.parse(fs.readFileSync(file, 'utf8'));
 const errors = [], warns = [];
 const E = (m) => errors.push(m), W = (m) => warns.push(m);
 
-// keep in sync with src/kit/timeline.tsx + font.tsx
-const plain = (t = '') => t.replace(/\{[rgypcowd/]\}/g, '');
+const voiceFile = path.resolve('src/episodes', slug, 'voice.json');
+const voice = fs.existsSync(voiceFile) ? JSON.parse(fs.readFileSync(voiceFile, 'utf8')) : {};
+const autoSec = (b) => autoSec0(b, voice);
+// keep in sync with src/kit/font.tsx
 const GLYPHS = new Set([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?\'":;%-+=/()@#&<>*$_▶▷◀✓✗█♥ \n']);
-const CPS = 32;
-const words = (t) => plain(t).split(/\s+/).filter(Boolean).length;
-const typeSec = (t) => plain(t).length / CPS;
-function autoSec(b) {
-  if (b.sec) return b.sec;
-  const w = words(b.text ?? '');
-  switch (b.kind ?? 'caption') {
-    case 'hook': return Math.max(2.4, 1.2 + w * 0.22);
-    case 'rewind': return 1.6;
-    case 'compare': return 3.2;
-    case 'rule': return Math.max(2.6, 1.4 + w * 0.25);
-    case 'poll': return 3.6;
-    case 'fail': return Math.max(3.2, typeSec(b.text) + 1.4 + w * 0.2);
-    default: return Math.max(2.2, typeSec(b.text) + 1.0 + w * 0.2);
-  }
-}
 function lines(text, max) {
   const out = [];
   for (const para of plain(text).toUpperCase().split('\n')) {
@@ -67,6 +54,13 @@ beats.forEach((b, i) => {
     if (kind === 'caption' && words(b.text) > 14) W(`${where}: ${words(b.text)} words; keep captions <= 12 words`);
     if (['caption', 'fail'].includes(kind) && opens === 0) W(`${where}: no colored keyword; color 1-2 key words`);
   }
+  if (b.side && ((b.side.text ?? '') + (b.side.status ?? '')).length > 13) E(`${where}: side text "${b.side.text}" + status "${b.side.status}" = ${((b.side.text ?? '') + (b.side.status ?? '')).length} chars; max 13 together or they overlap in the HUD`);
+  for (const l of b.labels ?? []) {
+    if (!l.text || [l.x, l.y, l.tx, l.ty].some((v) => typeof v !== 'number')) E(`${where}: label needs text, x, y, tx, ty`);
+    const bad = [...new Set([...String(l.text).toUpperCase()].filter((c) => !GLYPHS.has(c)))];
+    if (bad.length) E(`${where}: label "${l.text}" has characters not in the pixel font: ${bad.join(' ')}`);
+    if (l.ty < 120 || l.ty > 400) W(`${where}: label "${l.text}" at ty=${l.ty}; keep labels in y 120-400 (caption above, TikTok UI below)`);
+  }
   for (const ref of ['to', 'badAt', 'goodAt']) if (b[ref] && !beats.some((x) => x.id === b[ref])) E(`${where}: ${ref} -> unknown beat "${b[ref]}"`);
   if (kind === 'compare' && (!b.badAt || !b.goodAt)) E(`${where}: compare needs badAt and goodAt beat ids`);
   if (kind === 'poll' && (!b.options || b.options.length !== 2)) E(`${where}: poll needs options: [a, b]`);
@@ -85,6 +79,7 @@ const hook = beats.find((b) => (b.kind ?? 'caption') === 'hook');
 if (hook && !/\?/.test(plain(hook.text))) W('hook should end with a "WHY ...?" question');
 
 const total = beats.reduce((a, b) => a + autoSec(b), 0);
+if (ep.voice?.enabled && !Object.keys(voice).length) W('voice is enabled but voice.json is missing -> run scripts/voice.sh <slug> first (durations will change)');
 if (total < 55) W(`total ${total.toFixed(1)} s; target 60-72 s (add a beat or two)`);
 if (total > 75) E(`total ${total.toFixed(1)} s; max 75 s (cut beats or words)`);
 if (!(ep.post?.sources?.length >= 2)) E('post.sources needs at least 2 trusted sources (Red Cross, AHA, NHS, Mayo Clinic, WHO, CDC...)');

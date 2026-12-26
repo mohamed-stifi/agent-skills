@@ -1,7 +1,7 @@
 import React, {createContext, useContext} from 'react';
 import {useCurrentFrame} from 'remotion';
-import {plain} from './font';
 import {FPS, Tone} from './theme';
+import {autoSec as autoSecJs, typeSec as typeSecJs, TYPE_CPS as CPS} from './durations.js';
 
 // ---------------------------------------------------------------- episode spec (episode.json)
 export type SfxRef = string | {id: string; at?: number; vol?: number; loop?: boolean; len?: number};
@@ -16,16 +16,20 @@ export type Beat = {
   meterTone?: Tone;
   side?: Side; // HUD right block
   flat?: boolean; // ECG line goes flat
-  badge?: string; // small top-left badge, e.g. "▶▶ 9 HOURS LATER"
+  badge?: string; // small top-left badge / shot timer, e.g. "▶▶ 9 HOURS LATER"
+  labels?: Label[]; // shot labels with leader lines, drawn by the kit (no Scene code)
+  say?: string; // optional voice line (local Kokoro TTS); defaults to the caption when the episode has voice
   sfx?: SfxRef[];
   // kind-specific
   to?: string; // rewind: beat id the scene rewinds to
   bad?: string; good?: string; badAt?: string; goodAt?: string; // compare
   options?: [string, string]; pick?: 0 | 1; // poll
 };
+export type Label = {text: string; x: number; y: number; tx: number; ty: number; tone?: Tone; at?: number};
 export type Episode = {
   id: string;
   handle: string;
+  voice?: {enabled: boolean; name?: string; speed?: number}; // optional local TTS (scripts/voice.sh)
   music?: 'tense' | 'chip' | 'none';
   musicVol?: number;
   hud?: {meter: {label: string; unit?: string; decimals?: number; good?: 'high' | 'low'; max?: number}; side?: {label: string}; tags?: string[]};
@@ -33,31 +37,19 @@ export type Episode = {
   post?: {title?: string; caption?: string; hashtags?: string[]; sources?: string[]};
 };
 
-// ---------------------------------------------------------------- durations
-export const TYPE_CPS = 32; // typewriter characters per second
-export const typeSec = (text = '') => plain(text).length / TYPE_CPS;
-
-export function autoSec(b: Beat): number {
-  if (b.sec) return b.sec;
-  const words = plain(b.text ?? '').split(/\s+/).filter(Boolean).length;
-  switch (b.kind ?? 'caption') {
-    case 'hook': return Math.max(2.4, 1.2 + words * 0.22);
-    case 'rewind': return 1.6;
-    case 'compare': return 3.2;
-    case 'rule': return Math.max(2.6, 1.4 + words * 0.25);
-    case 'poll': return 3.6;
-    case 'fail': return Math.max(3.2, typeSec(b.text) + 1.4 + words * 0.2);
-    default: return Math.max(2.2, typeSec(b.text) + 1.0 + words * 0.2);
-  }
-}
+// ---------------------------------------------------------------- durations (shared with the Node scripts)
+export const TYPE_CPS: number = CPS;
+export const typeSec = (text = ''): number => typeSecJs(text);
+export type VoiceTimes = Record<string, number>; // beat id -> seconds of voice
+export const autoSec = (b: Beat, voice: VoiceTimes = {}): number => autoSecJs(b, voice);
 
 export type TimedBeat = Beat & {i: number; from: number; dur: number}; // frames
 export type Timeline = {beats: TimedBeat[]; total: number; byId: Record<string, TimedBeat>};
 
-export function buildTimeline(ep: Episode): Timeline {
+export function buildTimeline(ep: Episode, voice: VoiceTimes = {}): Timeline {
   let f = 0;
   const beats = ep.beats.map((b, i) => {
-    const dur = Math.round(autoSec(b) * FPS);
+    const dur = Math.round(autoSec(b, voice) * FPS);
     const tb = {...b, i, from: f, dur};
     f += dur;
     return tb;
