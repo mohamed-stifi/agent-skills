@@ -1,6 +1,6 @@
 import React from 'react';
 import {Audio, Sequence, interpolate, staticFile} from 'remotion';
-import {Episode, Timeline, typeSec} from './timeline';
+import {Episode, Timeline, VoiceTimes, typeSec} from './timeline';
 import {FPS} from './theme';
 
 // Sound files live in public/sfx/*.wav and public/music/*.wav (made by scripts/make_audio.mjs).
@@ -17,9 +17,10 @@ const AUTO: Record<string, {id: string; vol: number}[]> = {
   caption: [{id: 'blip', vol: 0.35}],
 };
 
-export const SoundTrack: React.FC<{ep: Episode; tl: Timeline}> = ({ep, tl}) => {
+export const SoundTrack: React.FC<{ep: Episode; tl: Timeline; voice?: VoiceTimes}> = ({ep, tl, voice = {}}) => {
+  const voiced = !!ep.voice?.enabled && Object.keys(voice).length > 0;
   const music = ep.music ?? 'tense';
-  const mv = ep.musicVol ?? 0.32;
+  const mv = (ep.musicVol ?? 0.32) * (voiced ? 0.45 : 1); // duck the music under a voice
   const items: React.ReactNode[] = [];
   tl.beats.forEach((b) => {
     const kind = b.kind ?? 'caption';
@@ -28,7 +29,12 @@ export const SoundTrack: React.FC<{ep: Episode; tl: Timeline}> = ({ep, tl}) => {
         <Audio src={staticFile(`sfx/${a.id}.wav`)} volume={a.vol} />
       </Sequence>,
     ));
-    if (b.text && (kind === 'caption' || kind === 'fail')) {
+    if (voiced && voice[b.id]) items.push(
+      <Sequence key={`${b.id}-voice`} from={b.from + 3} durationInFrames={Math.round((voice[b.id] + 0.3) * FPS)} layout="none">
+        <Audio src={staticFile(`voice/${ep.id}/${b.id}.wav`)} volume={1} />
+      </Sequence>,
+    );
+    if (b.text && (kind === 'caption' || kind === 'fail') && !voiced) {
       const len = Math.max(1, Math.round(typeSec(b.text) * FPS));
       items.push(
         <Sequence key={`${b.id}-type`} from={b.from} durationInFrames={len} layout="none">
