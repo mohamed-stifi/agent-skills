@@ -2,7 +2,7 @@
 name: video-style-extractor
 description: Study a set of reference videos (YouTube/Shorts/TikTok links or local mp4 files) and write a precise, reusable style guide (topics, hooks, script structure, pacing, visuals, motion, colors, rules) that an agent can follow to make new videos in the same style. Runs locally and free (yt-dlp, ffmpeg, faster-whisper). Use when the user shares example videos and says "I like this style", "analyze these videos", "clone/copy the style of", "make videos like these", or wants a style guide from examples.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: mohamed-stifi
 ---
 
@@ -22,7 +22,9 @@ Creates `videos/`, `sheets/<id>.jpg` (contact sheet: 1 frame every 3 s, read lef
 `subs/<id>.txt` (timestamped transcript), and `metrics.md` (duration, words, words-per-minute, hard cuts,
 first lines = hooks, last lines = CTAs). Local mp4 files: put them in `WORK/videos/` and run with no urls.
 If downloads fail with 403/429, wait a minute and re-run (it skips finished work). Network problems in a
-sandbox → run the command outside the sandbox.
+sandbox → run the command outside the sandbox. If uv cannot write `~/.cache/uv` or `~/.local/share/uv`
+("Operation not permitted"), set `UV_CACHE_DIR` and `UV_TOOL_DIR` to folders inside `WORK` and re-run.
+No-voice styles are fine: `metrics.md` then reports 0 words and "No voice in N/N videos".
 
 ## Step 2 — Read the numbers
 
