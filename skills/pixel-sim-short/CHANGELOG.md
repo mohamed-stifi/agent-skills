@@ -1,5 +1,18 @@
 # Changelog — pixel-sim-short
 
+## 1.1.0 — 2026-12-26
+From a reel explaining how @8bit_sciences (150M views) videos are made with Claude, keeping only the free and light steps
+(script + shot list, Pixelorama layers, code animation, FFmpeg) and replacing the paid/heavy ones (ElevenLabs, Unreal, Blender):
+- Cross-section shots: tissue layers as PNG tiles (`make_layers.mjs`; repaint them in Pixelorama) turned into SVG paths,
+  `CrossSection` (layers, V wound, tint), `layout()`.
+- `Cells` particles: flow / gather-and-stick / drift; rbc, platelets, white cells, bacteria, virus, ice, UV, O2, CO, smoke, water, tear.
+- Camera keyframes per beat (`cameraAt`), `Camera depth` parallax (2.5D), dive-in recipe; `Snow`, `SnowField`, `frostColor`.
+- Shot list in the script: `labels` + `badge` timers per beat in `episode.json`, drawn by the kit.
+- Optional free local voice: Kokoro-82M per beat (`voice.sh`), beats stretch to fit, music ducks; default stays no-voice.
+- One source of truth for durations (`src/kit/durations.js`) shared by the kit, `check.mjs` and `render.sh`.
+- Check: HUD side text+status overlap, label positions/glyphs, voice.json missing.
+- New reference episode `frostbite-dont-rub` (survival niche, cross-sections, 61 s); voiced variant tested (whisper read the lines back).
+
 ## 1.0.0 — 2026-12-26
 First version. Style measured from 17 reference videos (TikTok pixel-art first-aid / "how it works" channels):
 no voice, game HUD meter, typewriter captions, x-ray lens, wrong way → rewind → right way → ✗/✓ compare → rule → poll loop.

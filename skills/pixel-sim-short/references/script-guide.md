@@ -31,7 +31,9 @@ Variant for "how it works" topics (8bit style, 30–40 s): hook → 4–6 captio
   "meterTone": "r",              // optional: force the color (else auto from hud.meter.good/max)
   "side": {"bar": 0.99, "clock": [270, 268], "clockFormat": "hm", "status": "LEFT", "tone": "g"},
   "flat": true,                  // optional: ECG goes flat (cardiac arrest)
-  "badge": "▶▶ 9 HOURS LATER",   // optional: top-left time skip
+  "badge": "▶▶ 9 HOURS LATER",   // optional: top-left shot timer / time skip ("▶ ZOOM: FINGER", "▶▶ 30 MIN")
+  "labels": [{"text": "ICE", "x": 90, "y": 186, "tx": 60, "ty": 128, "tone": "c", "at": 0.6}],  // shot labels: point (x,y), text at (tx,ty), appear at `at` s
+  "say": "Minus fifteen degrees.",  // optional voice line (only with "voice": {"enabled": true}); default = the caption
   "sfx": ["thud", {"id": "heart", "loop": true, "vol": 0.5}, {"id": "crack", "at": 0.8}],
   "sec": 3.5                     // optional: override the automatic duration
 }
@@ -47,6 +49,7 @@ Variant for "how it works" topics (8bit style, 30–40 s): hook → 4–6 captio
 ```jsonc
 {
   "id": "<slug>", "handle": "@yourpage", "music": "tense",      // tense | chip | none
+  "voice": {"enabled": false, "name": "am_michael", "speed": 1.1},  // optional local Kokoro voice (am_michael, af_heart, bm_george...)
   "hud": {"meter": {"label": "BRAIN BLOOD", "unit": "%", "good": "high", "max": 100},
           "side": {"label": "TIME TO ACT"}, "tags": ["ILLUSTRATION", "TIME SPED UP"]},
   "beats": [...],
@@ -60,6 +63,10 @@ MIN SINCE STING. `good: "low"` when less is better.
 (oxygen falls when the airway closes), but its exact values are story values. Never put a meter value into a caption as a fact.
 When no honest scale exists, use a scenario clock (MIN SINCE STING) as the meter and words on the side panel:
 `"side": {"bar": 0.4, "text": "LOW", "status": "DANGER", "tone": "r"}` — `text` (left, white), `status` (right, toned), `bar` optional.
+
+## Shot list = labels + timers (the "script writes the shots" step)
+Every mechanism beat is a shot: give it a `badge` timer ("▶ ZOOM: FINGER", "▶▶ 30 MIN") and 1–2 `labels` pointing at the
+part the caption names. Labels live in y 120–400, ≤ 3 words. The Scene draws the world; the JSON names what we look at.
 
 ## Rules (check.mjs enforces the starred ones)
 
@@ -76,3 +83,4 @@ When no honest scale exists, use a scenario clock (MIN SINCE STING) as the meter
 10. ★ Total ≤ 75 s; aim for 60–72 s (over 60 s helps watch time and creator-program eligibility).
 11. Say when to call emergency services; never a dose, never "you don't need a doctor".
 12. Write your own captions; never copy a reference video's lines.
+13. ★ HUD side `text` + `status` ≤ 13 characters together (else they overlap): "FROST"+"RISING", not "FROSTBITE"+"RISING".

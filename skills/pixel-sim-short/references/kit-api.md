@@ -30,13 +30,27 @@ All coordinates are virtual pixels (270 × 480). Colors: `C.r C.g C.y C.p C.c C.
 - `<Bone len angle crack />` crack 0..1 · `<BodyGhost size rot />` silhouette for whole-body lenses.
 - `<Airway size swell sec />` throat cross-section, swell 0..1 closes it.
 
+## Cross-section shots (8bit style: "inside the skin")
+- `<CrossSection y layers={[{t:'epidermis'},{t:'dermis'},{t:'vessel'},{t:'fat'},{t:'muscle'},{t:'bone'}]} x w scroll cut tint />`
+  tissues: `epidermis 22 · dermis 48 · vessel 16 · fat 48 · muscle 40 · bone 32 · nerve 10 · alveoli 48` px tall (override with `h`).
+  `scroll` slides the tiles (e.g. `sec*4`); `cut={{x, hw, depth, fill, heal}}` V wound with rising blood / closing;
+  `tint={{color, amount}}` (frost `#dff6ff`, burn `C.o`, damage `C.r`).
+- `layout(y, layers)` → each layer's `{y0, y1}`: put particles in the vessel band, labels on the fat…
+- `<Cells kind n sec mode area from to speed t amount size seed />` deterministic particles. kinds: `rbc platelet wbc bacteria
+  virus ice uv o2 co smoke water spark tear`. modes: `flow` (stream through `area` at `speed` px/s), `gather` (from `from` to
+  `to` as `t` 0→1, then stick — platelets plugging, white cells swarming, crystals packing), `drift` (float in `area`).
+  `amount` 0..1 thins the swarm; `size` grows each cell.
+- `cameraAt(ctx, [{at:'ice', zoom:1.15, cx:120, cy:190, dur:1.5}, ...])` → `{zoom,cx,cy}` keyframes on beats; spread into `<Camera>`.
+- `<Camera ... depth={0.4}>` = the same move at 40 % strength → parallax for far layers (2.5D, replaces Blender/Unreal).
+- `frostColor(hex, k)` washes a color toward frozen white (skin, hands).
+
 ## World
 - Backdrops (full frame, take `sec`, `floorY`): `Room` (window, moon, lamp; `lamp`, `window`), `Street` (`rain`), `Cabin` (plane),
-  `Kitchen`, `Park`, `Hospital` (monitor), `Void`.
+  `Kitchen`, `Park`, `SnowField` (snowy night), `Hospital` (monitor), `Void` (plain, for cross-sections).
 - Props (bottom anchor x,y; `s` default 1.6): `Couch w color`, `Chair color facing`, `Bed w`, `Table w h color`, `Cup spilled`, `Door open`.
 - More props (s default 1.6): `Ambulance x y sec facing` (blinking lights), `Injector x y rot` (adrenaline pen), `Bee x y sec`.
 - Unscaled props: `Clock x y r minutes label` (minutes since midnight), `PhoneCall x y number status sec`, `Moon`, `Stars`, `Rain`.
-- FX: `Camera zoom cx cy` (wrap the world; zooms around the fixed point cx,cy; zoom 1 = no change), `DitherShade amount x y w h`, `Vignette`, `Flash amount color`, `shake(sec, start, dur, amp)` → transform string.
+- FX: `Snow sec n wind`, `Rain sec`, `Camera zoom cx cy` (wrap the world; zooms around the fixed point cx,cy; zoom 1 = no change), `DitherShade amount x y w h`, `Vignette`, `Flash amount color`, `shake(sec, start, dur, amp)` → transform string.
 - `DitherGrad x y w h from to bands` pixel gradient, `Floor y color kind=wood|tile|concrete|carpet`.
 - `Callout text x y tx ty color show` label at (tx,ty) with a dotted leader to (x,y).
 

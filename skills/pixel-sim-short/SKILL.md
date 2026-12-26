@@ -2,7 +2,7 @@
 name: pixel-sim-short
 description: Turn a health, first-aid, disaster-survival, body or "how it works" topic into a finished vertical pixel-art simulation short (TikTok / Reels / Shorts, 1080x1920 MP4 + cover + post text) in the no-voice "game HUD + x-ray lens + wrong way → rewind → right way" style of viral pixel medical channels — locally and free (Remotion, generated chiptune/SFX, no paid APIs, no AI video). Use when the user asks for a pixel-art / 8-bit / retro science or first-aid video, "a video like the.night.clinic or 8bit science", "why X? first-aid or survival short" (earthquake, flood, fire, rip current...), or gives a list of topics to turn into such videos.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: mohamed-stifi
 ---
 
@@ -21,14 +21,18 @@ One video per topic. Follow the steps **in order, once**. A batch of topics = re
   WHO / CDC / peer-reviewed). If sources disagree, use the safer instruction. Never give a drug dose or a diagnosis.
 - `check` → fix → `check`: at most 2 fix rounds. Sheet → fix: at most 3 rounds. Then render.
 - Do not edit `src/kit/` except to add a new prop/backdrop you really need (put it in your episode folder first).
-- Read `src/episodes/stroke-check-the-clock/` once — it is the reference episode. Do not read the kit source; `references/kit-api.md` documents it.
+- Free and light only: no paid APIs (no ElevenLabs, no image/video models), no heavy 3D engines (no Unreal, no Blender).
+  Depth = 2.5D parallax + camera; voice = local Kokoro (optional); music/SFX = generated in code.
+- Read the two reference episodes once: `stroke-check-the-clock` (story shape with people) and `frostbite-dont-rub`
+  (cross-section shots, particles, camera dives, labels from JSON). Do not read the kit source; `references/kit-api.md` documents it.
 
 ## Step 1 — Setup (first time ~3 min, then ~2 s)
 
 ```bash
-bash SKILL/scripts/setup.sh STUDIO
+bash SKILL/scripts/setup.sh STUDIO            # add --voice only if the user wants narration
 ```
-Stop condition: last line `READY: …`.
+Stop condition: last line `READY: …`. Tissue layers are PNGs in `STUDIO/public/layers/` (128 px wide tiles); to restyle
+one, open it in Pixelorama (free), repaint at the same size, then `node scripts/make_layers.mjs` (keeps your PNG, rebuilds the kit data).
 Sandbox notes: rendering needs a local port (enable `sandbox.network.allowLocalBinding` or run render commands
 outside the sandbox); downloads from Node need `NODE_USE_ENV_PROXY=1` behind a proxy.
 
@@ -58,6 +62,14 @@ Stop condition: `CHECK OK`, total 60–72 s. Treat warnings as advice; fix the o
 Read `references/visual-guide.md` and `references/kit-api.md`. Write `STUDIO/src/episodes/SLUG/Scene.tsx`:
 one backdrop, 2–3 `Person`s, props, and a `Lens` on the organ for each mechanism beat. Drive every change from
 `useBeat()` (`after`, `since`, `ramp`), never from raw frames. Then `npx tsc --noEmit` must print nothing.
+
+## Step 5b — Voice (only if `"voice": {"enabled": true}`)
+
+The reference style has **no voice**; add one only when the user asks. Each beat says its `say` text (or its caption).
+```bash
+cd STUDIO && bash scripts/voice.sh SLUG     # ~40 s on CPU; beats stretch to fit their line; music ducks under the voice
+```
+Write numbers and acronyms in `say` the way they are spoken ("minus fifteen degrees", "C P R").
 
 ## Step 6 — Preview
 

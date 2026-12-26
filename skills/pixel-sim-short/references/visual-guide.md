@@ -47,6 +47,15 @@ export const Scene: React.FC = () => {
 };
 ```
 
+## Cross-section shots (8bit style) — see `frostbite-dont-rub/Scene.tsx`
+1. A beat that names something inside the body cuts to `<Void/>` + `<CrossSection y={140} layers=…/>` (fills y 140–380).
+2. **Dive in**: for the first 0.8 s of that beat keep the outside scene and zoom the `Camera` onto the body part
+   (`zoom` 1 → 3.4 around the hand), then cut to the tissue with a 0.15 s `Flash`. Same dive on the way back (fail / recovery).
+3. Show the mechanism with particles: blood `rbc` flowing in the vessel band (slow + thin = cold, shock, blood loss),
+   `gather` for things that pile up (platelets, ice, white cells), `tint` for the whole tissue changing state.
+4. Put the shot's labels in `episode.json` (`labels`), not in the Scene.
+5. Parallax: wrap the far backdrop in `<Camera {...cam} depth={0.4}>` and the people in `<Camera {...cam}>`.
+
 ## Rules
 
 1. One place per story half (e.g. home → hospital). Switch with `after('<beat>')`, not with cuts mid-beat.

@@ -110,3 +110,12 @@ HUD meter + bar/timer + ECG line 12/12 · typewriter caption + step dots 12/12 �
 
 ## 17. Mapping to a pipeline
 Implemented as the `pixel-sim-short` skill (Remotion kit): `episode.json` = rules 14.x; `Scene.tsx` = rules 15.4–15.6; the kit draws rules 15.1–15.3 and 15.7–15.15 automatically.
+
+## 18. Addendum (v1.1): how the 8bit_sciences videos are made
+- A reel by another creator (2026-12) shows the @8bit_sciences YouTube channel at **150,000,000 views** and gives a 6-step workflow:
+  script + shot list with a label and a timer on every shot → pixel layers (skin, fat, vessels…) in Pixelorama → code animation
+  (PixiJS: cells flowing, platelets sticking, camera zooming) → optional Blender / Unreal via MCP for depth → ElevenLabs voice → FFmpeg.
+- Kept (free, light): the shot list (`labels` + `badge`), PNG tissue layers (editable in Pixelorama), code animation (our Remotion kit
+  plays the PixiJS role), FFmpeg. Replaced: Blender/Unreal → 2.5D parallax + camera keyframes; ElevenLabs → optional local Kokoro.
+- The 8bit_sciences shots seen in that reel match section 4's variant: outside scene → zoom into a layered cross-section → timers →
+  labels → back outside.
