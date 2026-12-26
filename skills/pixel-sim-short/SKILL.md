@@ -1,0 +1,82 @@
+---
+name: pixel-sim-short
+description: Turn a health, first-aid, disaster-survival, body or "how it works" topic into a finished vertical pixel-art simulation short (TikTok / Reels / Shorts, 1080x1920 MP4 + cover + post text) in the no-voice "game HUD + x-ray lens + wrong way → rewind → right way" style of viral pixel medical channels — locally and free (Remotion, generated chiptune/SFX, no paid APIs, no AI video). Use when the user asks for a pixel-art / 8-bit / retro science or first-aid video, "a video like the.night.clinic or 8bit science", "why X? first-aid or survival short" (earthquake, flood, fire, rip current...), or gives a list of topics to turn into such videos.
+metadata:
+  version: "1.0.0"
+  author: mohamed-stifi
+---
+
+# Pixel Sim Short (topic → finished video)
+
+One video per topic. Follow the steps **in order, once**. A batch of topics = repeat steps 2–7 per topic.
+
+`SKILL` = this folder. `STUDIO` = the video workspace (default `./pixel-studio`; reuse it if it exists).
+`SLUG` = kebab-case id, e.g. `nosebleed-lean-forward`.
+
+## Hard limits
+
+- Ask the user nothing unless there is no topic at all. Decide audience/emergency number yourself
+  (default English, "911"; Morocco audience → "15" or "141", Europe → "112") and state the choice in the reply.
+- Facts: every number and instruction must come from ≥ 2 trusted sources (Red Cross / AHA / ERC / NHS / Mayo Clinic /
+  WHO / CDC / peer-reviewed). If sources disagree, use the safer instruction. Never give a drug dose or a diagnosis.
+- `check` → fix → `check`: at most 2 fix rounds. Sheet → fix: at most 3 rounds. Then render.
+- Do not edit `src/kit/` except to add a new prop/backdrop you really need (put it in your episode folder first).
+- Read `src/episodes/stroke-check-the-clock/` once — it is the reference episode. Do not read the kit source; `references/kit-api.md` documents it.
+
+## Step 1 — Setup (first time ~3 min, then ~2 s)
+
+```bash
+bash SKILL/scripts/setup.sh STUDIO
+```
+Stop condition: last line `READY: …`.
+Sandbox notes: rendering needs a local port (enable `sandbox.network.allowLocalBinding` or run render commands
+outside the sandbox); downloads from Node need `NODE_USE_ENV_PROXY=1` behind a proxy.
+
+## Step 2 — Create the episode
+
+```bash
+bash SKILL/scripts/new_episode.sh STUDIO SLUG
+```
+
+## Step 3 — Plan (no code)
+
+Read `references/script-guide.md`. Write `STUDIO/src/episodes/SLUG/plan.md` (≤ 20 lines):
+hook · the wrong reflex · the mechanism inside the body · the meter (label + unit + direction) · right steps ·
+rule card · summary · poll · place + cast · sources (with URLs or citations). Topic ideas: `references/topics.md`.
+
+## Step 4 — Script = `episode.json`
+
+Fill `STUDIO/src/episodes/SLUG/episode.json` following `references/script-guide.md` (beat list, kinds, markup, HUD values,
+sfx). Then:
+```bash
+cd STUDIO && node scripts/check.mjs SLUG
+```
+Stop condition: `CHECK OK`, total 60–72 s. Treat warnings as advice; fix the ones about missing beats.
+
+## Step 5 — Visuals = `Scene.tsx`
+
+Read `references/visual-guide.md` and `references/kit-api.md`. Write `STUDIO/src/episodes/SLUG/Scene.tsx`:
+one backdrop, 2–3 `Person`s, props, and a `Lens` on the organ for each mechanism beat. Drive every change from
+`useBeat()` (`after`, `since`, `ramp`), never from raw frames. Then `npx tsc --noEmit` must print nothing.
+
+## Step 6 — Preview
+
+```bash
+cd STUDIO && bash scripts/render.sh SLUG --sheet
+```
+Open `out/SLUG/sheet.png` (one frame per beat, at 75 % of the beat). Check every frame: people ≈ ⅓ of the height,
+feet on the floor (not through it), no person covering another's face, lens over the right body part and below the
+caption (lens top ≥ y 125), nothing important below y≈400 (TikTok UI), compare panels show both endings, last frame = hook scene.
+`check` and `tsc` cannot see these problems — only the sheet can.
+
+## Step 7 — Render
+
+```bash
+cd STUDIO && bash scripts/render.sh SLUG
+```
+≈ 40 s per minute of video on a laptop (renders at 270×480, upscales ×4). Output: `out/SLUG/SLUG.mp4`, `cover.png`, `post.txt`.
+
+## Reply
+
+Paths to the MP4, cover and post.txt; the hook; total seconds; the sources used; the emergency number chosen;
+any check warning left. One line: "Review the facts before posting — this is health content."

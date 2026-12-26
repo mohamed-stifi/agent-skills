@@ -1,0 +1,38 @@
+{
+  "id": "stroke-check-the-clock",
+  "handle": "@your.page",
+  "music": "tense",
+  "hud": {
+    "meter": {"label": "BRAIN CELLS LOST", "unit": "M", "good": "low", "max": 600},
+    "side": {"label": "CLOT DRUG WINDOW"},
+    "tags": ["ILLUSTRATION", "TIME SPED UP"]
+  },
+  "beats": [
+    {"id": "hook", "kind": "hook", "text": "HER FACE DROOPS.\n{y}WHY CHECK THE CLOCK?{/}"},
+    {"id": "cup", "text": "9:40 PM. SHE DROPS HER CUP. ONE SIDE OF HER FACE {r}SAGS{/}.", "meter": 0, "side": {"bar": 1, "clock": [270, 270], "clockFormat": "hm", "status": "LEFT", "tone": "g"}, "sfx": [{"id": "thud", "at": 0.4}]},
+    {"id": "clot", "text": "A {r}CLOT{/} BLOCKS A BLOOD VESSEL IN HER {p}BRAIN{/}.", "meter": 2, "side": {"bar": 0.99, "clock": [270, 268], "clockFormat": "hm", "status": "LEFT", "tone": "g"}, "sfx": [{"id": "pop", "at": 0.2}, {"id": "heart", "loop": true, "vol": 0.5}]},
+    {"id": "cells", "text": "EVERY MINUTE, ABOUT {y}2 MILLION{/} BRAIN CELLS DIE.", "meter": 12, "side": {"bar": 0.97, "clock": [268, 263], "clockFormat": "hm", "status": "LEFT", "tone": "g"}, "sfx": [{"id": "tick", "loop": true, "vol": 0.5}]},
+    {"id": "window", "text": "CLOT DRUGS WORK ONLY IN THE FIRST {y}4.5 HOURS{/}.", "meter": 20, "side": {"bar": 0.95, "clock": [263, 258], "clockFormat": "hm", "status": "LEFT", "tone": "y"}},
+    {"id": "tired", "text": "SHE SAYS: \"I'M JUST TIRED.\" THEY {r}GO TO BED{/}.", "meter": 26, "side": {"bar": 0.93, "clock": [258, 255], "clockFormat": "hm", "status": "LEFT", "tone": "y"}},
+    {"id": "fail", "kind": "fail", "badge": "▶▶ 9 HOURS LATER", "text": "7 AM. THE {r}WINDOW CLOSED{/} WHILE SHE SLEPT.", "meter": 560, "meterTone": "r", "side": {"bar": 0, "clock": [0, 0], "clockFormat": "hm", "status": "CLOSED", "tone": "r"}},
+    {"id": "rewind", "kind": "rewind", "to": "tired", "meter": 26, "side": {"bar": 0.93, "clock": [255, 255], "clockFormat": "hm", "status": "LEFT", "tone": "y"}},
+    {"id": "note", "text": "{g}LOOK AT THE CLOCK.{/} IT STARTED AT {y}9:40{/}.", "meter": 26, "side": {"bar": 0.93, "clock": [255, 254], "clockFormat": "hm", "status": "LEFT", "tone": "y"}, "sfx": [{"id": "tick", "loop": true, "vol": 0.4}]},
+    {"id": "call", "text": "FACE, ARM OR SPEECH OFF? {r}CALL 911{/} NOW.", "meter": 30, "side": {"bar": 0.92, "clock": [254, 252], "clockFormat": "hm", "status": "LEFT", "tone": "y"}, "sfx": [{"id": "ring", "at": 0.6, "vol": 0.6}]},
+    {"id": "er", "badge": "▶▶ 40 MIN LATER", "text": "DOCTORS HEAR {y}9:40{/}. SHE IS STILL {g}IN TIME{/}.", "meter": 105, "side": {"bar": 0.78, "clock": [212, 210], "clockFormat": "hm", "status": "LEFT", "tone": "g"}, "sfx": [{"id": "siren", "vol": 0.35}]},
+    {"id": "flow", "text": "A {g}CLOT DRUG{/} OPENS THE VESSEL. BLOOD FLOWS AGAIN.", "meter": 110, "meterTone": "y", "side": {"bar": 0.77, "clock": [210, 208], "clockFormat": "hm", "status": "IN TIME", "tone": "g"}, "sfx": [{"id": "success", "at": 1.2, "vol": 0.5}, {"id": "heart", "loop": true, "vol": 0.5}]},
+    {"id": "compare", "kind": "compare", "text": "SAME STROKE. TWO NIGHTS.", "bad": "SLEPT ON IT", "good": "NOTED 9:40", "badAt": "fail", "goodAt": "flow"},
+    {"id": "rule", "kind": "rule", "text": "TIME LOST IS\n{y}BRAIN LOST.{/}"},
+    {"id": "summary", "kind": "summary", "text": "FACE, ARM OR SPEECH OFF?\n{y}NOTE THE TIME.{/} {r}CALL 911.{/}"},
+    {"id": "poll", "kind": "poll", "text": "BE HONEST. AT 9:40 YOU'D...", "options": ["WAIT", "CALL"], "pick": 1}
+  ],
+  "post": {
+    "title": "Her face droops. Why check the clock?",
+    "caption": "In a stroke, the time symptoms started decides which treatments doctors can still use. Look at the clock, then call emergency services (911 / 112 / 15). Educational illustration, not medical advice.",
+    "hashtags": ["#stroke", "#firstaid", "#brain", "#pixelart", "#science", "#BEFAST"],
+    "sources": [
+      "Saver JL. Time is brain - quantified. Stroke 2006;37:263-266 (about 1.9 million neurons lost per minute)",
+      "AHA/ASA 2019 Guidelines for the Early Management of Acute Ischemic Stroke (IV alteplase within 4.5 h of last known well)",
+      "American Stroke Association: Stroke symptoms - BE FAST (stroke.org)"
+    ]
+  }
+}

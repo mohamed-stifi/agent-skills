@@ -1,0 +1,5 @@
+node_modules
+out
+public/sfx
+public/music
+src/episodes/index.ts

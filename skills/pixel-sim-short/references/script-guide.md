@@ -1,0 +1,78 @@
+# Script guide (episode.json)
+
+The style comes from measuring 17 viral reference videos (`style.md`). There is no voice: the captions are the script.
+
+## The story shape (14–18 beats, 60–72 s)
+
+| # | kind | job | example |
+|---|---|---|---|
+| 1 | `hook` | situation + "WHY <action>?" | `HER FACE DROOPS.\n{y}WHY CHECK THE CLOCK?{/}` |
+| 2–5 | `caption` | what happened + what goes on **inside** (lens) + one key number | `A {r}CLOT{/} BLOCKS A BLOOD VESSEL IN HER {p}BRAIN{/}.` |
+| 6 | `caption` | the **wrong reflex** people do | `SHE SAYS: "I'M JUST TIRED." THEY {r}GO TO BED{/}.` |
+| 7 | `fail` | it fails visibly; meter crashes; often a `badge` time skip | `7 AM. THE {r}WINDOW CLOSED{/} WHILE SHE SLEPT.` |
+| 8 | `rewind` | back to the choice (`"to": "<beat id>"`) | — |
+| 9–12 | `caption` | the right way, one step per beat, meter recovers | `{g}LOOK AT THE CLOCK.{/} IT STARTED AT {y}9:40{/}.` |
+| 13 | `compare` | ✗ wrong ending vs ✓ right ending | `"bad": "SLEPT ON IT", "good": "NOTED 9:40"` |
+| 14 | `rule` | ≤ 6-word punchline, antithesis | `TIME LOST IS\n{y}BRAIN LOST.{/}` |
+| 15 | `summary` | check → do → when to call | `FACE, ARM OR SPEECH OFF?\n{y}NOTE THE TIME.{/} {r}CALL 911.{/}` |
+| 16 | `poll` | loops to the hook, invites a comment | `"text": "BE HONEST. AT 9:40 YOU'D...", "options": ["WAIT","CALL"]` |
+
+Variant for "how it works" topics (8bit style, 30–40 s): hook → 4–6 captions with `badge` time skips (`▶▶ DAY 1-5`)
+→ rule → poll; set `"music": "chip"` and skip fail/rewind/compare.
+
+## Beat fields
+
+```jsonc
+{
+  "id": "clot",                  // unique, simple
+  "kind": "caption",             // hook | caption | fail | rewind | compare | rule | summary | poll (default caption)
+  "text": "A {r}CLOT{/} BLOCKS ...",   // markup tones: r g y p c o w d ; \n forces a line break
+  "meter": 2,                    // HUD left value; animates from the previous beat's value
+  "meterTone": "r",              // optional: force the color (else auto from hud.meter.good/max)
+  "side": {"bar": 0.99, "clock": [270, 268], "clockFormat": "hm", "status": "LEFT", "tone": "g"},
+  "flat": true,                  // optional: ECG goes flat (cardiac arrest)
+  "badge": "▶▶ 9 HOURS LATER",   // optional: top-left time skip
+  "sfx": ["thud", {"id": "heart", "loop": true, "vol": 0.5}, {"id": "crack", "at": 0.8}],
+  "sec": 3.5                     // optional: override the automatic duration
+}
+```
+- `side.clock` = [from, to] in seconds (`"ms"` → M:SS) or minutes (`"hm"` → H:MM), counted down across the beat.
+  Use `"text"` instead for a fixed value like `"6:49"`.
+- Durations are automatic: typing time (32 chars/s) + reading time. The kit adds a blip+typing sound to every caption,
+  a sting on the hook, fail/rewind/whoosh/impact/success/click sounds on the special kinds.
+- SFX ids: blip type sting thud crack heart heartfast beep flatline whoosh rewind fail success impact pop click ring siren tick splash gasp fire zap.
+
+## Top-level fields
+
+```jsonc
+{
+  "id": "<slug>", "handle": "@yourpage", "music": "tense",      // tense | chip | none
+  "hud": {"meter": {"label": "BRAIN BLOOD", "unit": "%", "good": "high", "max": 100},
+          "side": {"label": "TIME TO ACT"}, "tags": ["ILLUSTRATION", "TIME SPED UP"]},
+  "beats": [...],
+  "post": {"title": "...", "caption": "...", "hashtags": ["#firstaid", "#pixelart", ...], "sources": ["...", "..."]}
+}
+```
+Meter ideas: BRAIN BLOOD %, HIS OXYGEN %, BLOOD LOST mL, BODY TEMP °C (write "C"), BRAIN CELLS LOST M, AIRWAY OPEN %,
+MIN SINCE STING. `good: "low"` when less is better.
+
+**Meter honesty**: the meter is an illustration, and the `ILLUSTRATION` tag says so. Its *direction* must be true
+(oxygen falls when the airway closes), but its exact values are story values. Never put a meter value into a caption as a fact.
+When no honest scale exists, use a scenario clock (MIN SINCE STING) as the meter and words on the side panel:
+`"side": {"bar": 0.4, "text": "LOW", "status": "DANGER", "tone": "r"}` — `text` (left, white), `status` (right, toned), `bar` optional.
+
+## Rules (check.mjs enforces the starred ones)
+
+1. ★ First beat `hook`, ends with "?" ; last beat `poll`.
+2. ★ Captions ≤ 2 lines (38 chars/line; hook 34; rule 17 chars at 2× size); summary ≤ 3 lines. A manual `\n` starts a
+   new line, so a long first sentence + `\n` can make 3 lines — drop the `\n` and let it wrap.
+3. Captions 4–12 words, one idea, present tense, ALL CAPS is automatic.
+4. ★ Color tags balanced; 1–3 colored keywords per caption. Fixed meaning: r danger/wrong · g right action · y number/key fact · p organ · c oxygen/cold · o heat.
+5. ★ Only characters in the pixel font: A–Z 0–9 . , ! ? ' " : ; % - + = / ( ) @ # & < > * $ _ ▶ ▷ ◀ ✓ ✗ ♥. No accents or emoji in captions (they can go in post.caption).
+6. The meter moves on every caption beat; the wrong path pushes it to the bad end; the right path recovers it.
+7. Include `fail` → `rewind` → right steps → `compare` → `rule` (check warns if missing).
+8. Numbers in digits, with units, and true. Every number traceable to `post.sources` (★ ≥ 2 sources).
+9. Add the "ILLUSTRATION" tag; add "TIME SPED UP" when the clock runs faster than real time.
+10. ★ Total ≤ 75 s; aim for 60–72 s (over 60 s helps watch time and creator-program eligibility).
+11. Say when to call emergency services; never a dose, never "you don't need a doctor".
+12. Write your own captions; never copy a reference video's lines.
