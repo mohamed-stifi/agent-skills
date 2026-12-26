@@ -4,6 +4,7 @@ export * from './timeline';
 export * from './ui';
 export * from './person';
 export * from './body';
+export * from './tissue';
 export * from './world';
 export * from './audio';
 export * from './Episode';

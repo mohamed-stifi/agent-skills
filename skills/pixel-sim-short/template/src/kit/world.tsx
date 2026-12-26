@@ -204,10 +204,13 @@ export const Void: React.FC<{color?: string}> = ({color = C.bgDeep}) => <rect wi
 // ---------------------------------------------------------------- camera + props
 /**
  * Zoom the world around the fixed point (cx, cy): that point stays where it is on screen, everything else
- * grows around it. zoom = 1 changes nothing. Wrap backdrop + people: <Camera zoom={1.2} cx={100} cy={300}>.
+ * grows around it. zoom = 1 changes nothing. `depth` 0..1 makes a layer react less (parallax): wrap the far
+ * background in <Camera {...cam} depth={0.5}> and the foreground in <Camera {...cam}> for a 2.5D feel.
  */
-export const Camera: React.FC<{zoom?: number; cx?: number; cy?: number; children: React.ReactNode}> = ({zoom = 1, cx = VW / 2, cy = VH / 2, children}) =>
-  zoom === 1 ? <>{children}</> : <g transform={`translate(${cx} ${cy}) scale(${zoom}) translate(${-cx} ${-cy})`}>{children}</g>;
+export const Camera: React.FC<{zoom?: number; cx?: number; cy?: number; depth?: number; children: React.ReactNode}> = ({zoom = 1, cx = VW / 2, cy = VH / 2, depth = 1, children}) => {
+  const z = 1 + (zoom - 1) * depth;
+  return z === 1 ? <>{children}</> : <g transform={`translate(${cx} ${cy}) scale(${z}) translate(${-cx} ${-cy})`}>{children}</g>;
+};
 
 /** Scale a prop around its floor anchor (x, y); props take `s` (default 1.6 to match people). */
 const Scaled: React.FC<{x: number; y: number; s: number; children: React.ReactNode}> = ({x, y, s, children}) => (
@@ -351,3 +354,30 @@ export const Bee: React.FC<{x: number; y: number; sec: number; s?: number}> = ({
     </g>
   );
 };
+
+/** Falling snow (deterministic). */
+export const Snow: React.FC<{sec: number; n?: number; wind?: number}> = ({sec, n = 60, wind = 12}) => (
+  <>
+    {Array.from({length: n}).map((_, i) => {
+      const sp = 20 + rnd(i + 5) * 25;
+      const x = (((rnd(i) * VW + sec * wind + Math.sin(sec + i) * 4) % VW) + VW) % VW;
+      const y = (rnd(i + 9) * VH + sec * sp) % VH;
+      const big = rnd(i + 2) > 0.7;
+      return <rect key={i} x={Math.round(x)} y={Math.round(y)} width={big ? 2 : 1} height={big ? 2 : 1} fill="#f2f6ff" opacity={0.9} />;
+    })}
+  </>
+);
+
+/** Snowy night ground + sky (full frame). */
+export const SnowField: React.FC<BackdropProps> = ({sec, floorY = 400}) => (
+  <g>
+    <DitherGrad y={0} h={floorY} from="#0b1026" to="#2a3a66" bands={6} />
+    <Stars sec={sec} n={30} y1={200} />
+    {[[30, 330, 34], [235, 320, 40]].map(([x, y, r], i) => (
+      <g key={i}><rect x={x - 3} y={y} width={6} height={floorY - y} fill="#1a1420" /><path d={`M${x} ${y - r * 1.6} L${x - r * 0.8} ${y} L${x + r * 0.8} ${y} Z`} fill="#1b3048" /><path d={`M${x} ${y - r * 1.6} L${x - r * 0.35} ${y - r * 0.9} L${x + r * 0.35} ${y - r * 0.9} Z`} fill="#e8eef8" /></g>
+    ))}
+    <rect x={0} y={floorY} width={VW} height={VH - floorY} fill="#dfe8f2" />
+    <rect x={0} y={floorY} width={VW} height={2} fill="#ffffff" />
+    {Array.from({length: 30}).map((_, i) => <rect key={i} x={Math.round(rnd(i + 40) * VW)} y={Math.round(floorY + 4 + rnd(i + 70) * (VH - floorY - 6))} width={3} height={1} fill="#b8c8dc" />)}
+  </g>
+);

@@ -1,8 +1,8 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {SoundTrack} from './audio';
-import {BeatProvider, Episode, buildTimeline, ease, lerp, makeCtx} from './timeline';
-import {Badge, Caption, ComparePanel, Defs, DitherShade, HookCard, Hud, PollCard, RewindBanner, RuleCard, StepDots, Watermark, captionHeight} from './ui';
+import {BeatProvider, Episode, VoiceTimes, buildTimeline, ease, lerp, makeCtx} from './timeline';
+import {Badge, Callout, Caption, ComparePanel, Defs, DitherShade, HookCard, Hud, PollCard, RewindBanner, RuleCard, StepDots, Watermark, captionHeight} from './ui';
 import {C, VH, VW} from './theme';
 
 export type SceneComponent = React.FC;
@@ -12,8 +12,8 @@ export type SceneComponent = React.FC;
  * The Scene draws the world (backdrop, people, lenses) using useBeat(); this file adds HUD, captions,
  * special beats (hook, fail, rewind, compare, rule, summary, poll) and the sound track.
  */
-export function makeEpisode(ep: Episode, Scene: SceneComponent) {
-  const tl = buildTimeline(ep);
+export function makeEpisode(ep: Episode, Scene: SceneComponent, voice: VoiceTimes = {}) {
+  const tl = buildTimeline(ep, voice);
   const Comp: React.FC = () => {
     const frame = useCurrentFrame();
     const real = makeCtx(ep, tl, frame);
@@ -53,6 +53,10 @@ export function makeEpisode(ep: Episode, Scene: SceneComponent) {
           {hudOn && <Hud ctx={real} frame={frame} />}
           {ep.handle && <Watermark handle={ep.handle} y={hudOn ? 79 : 30} />}
           {b.badge && <Badge text={b.badge} frame={frame} />}
+          {(b.labels ?? []).map((l, i) => {
+            const show = Math.min(1, Math.max(0, (t - (l.at ?? 0.4 + i * 0.5)) / 0.25));
+            return <Callout key={i} text={l.text} x={l.x} y={l.y} tx={l.tx} ty={l.ty} color={l.tone ? C[l.tone] : C.text} show={show} />;
+          })}
 
           {kind === 'hook' && b.text && <HookCard text={b.text} t={t} y={capY} />}
           {(kind === 'caption' || kind === 'fail' || kind === 'summary') && b.text && (
@@ -77,7 +81,7 @@ export function makeEpisode(ep: Episode, Scene: SceneComponent) {
           )}
           {kind === 'poll' && hook?.text && <PollCard hook={hook.text} text={b.text ?? "BE HONEST. YOU'D..."} options={b.options ?? ['WAIT', 'ACT']} pick={b.pick ?? 1} t={t} y={capY} />}
         </svg>
-        <SoundTrack ep={ep} tl={tl} />
+        <SoundTrack ep={ep} tl={tl} voice={voice} />
       </AbsoluteFill>
     );
   };

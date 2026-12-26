@@ -2,4 +2,10 @@ node_modules
 out
 public/sfx
 public/music
+public/layers
+public/voice
+voice/models
+voice/.venv
+src/kit/layers.gen.json
 src/episodes/index.ts
+src/episodes/*/voice.json
