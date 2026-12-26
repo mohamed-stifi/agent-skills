@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.10"
+# requires-python = ">=3.10,<3.14"  # faster-whisper's deps (ctranslate2, onnxruntime) lag new Pythons
 # dependencies = ["faster-whisper", "numpy"]
 # ///
 """Transcribe videos/*.mp4 -> subs/<id>.json (words) + subs/<id>.txt. Run from the work dir."""
