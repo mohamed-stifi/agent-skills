@@ -1,0 +1,307 @@
+{
+ "id": "frostbite-dont-rub",
+ "handle": "@lastsecond.lab",
+ "music": "tense",
+ "voice": {
+  "enabled": false,
+  "name": "am_michael",
+  "speed": 1.1
+ },
+ "hud": {
+  "meter": {
+   "label": "FINGER TEMP",
+   "unit": "C",
+   "good": "high",
+   "max": 33
+  },
+  "side": {
+   "label": "TISSUE DAMAGE"
+  },
+  "tags": [
+   "ILLUSTRATION",
+   "TIME SPED UP"
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "kind": "hook",
+   "text": "HIS FINGERS TURN WHITE IN THE SNOW. {y}WHY NOT RUB THEM?{/}",
+   "sfx": [
+    {
+     "id": "whoosh",
+     "vol": 0.4
+    }
+   ]
+  },
+  {
+   "id": "cold",
+   "text": "-15 C. HIS BODY PULLS BLOOD AWAY FROM HIS {p}FINGERS{/}.",
+   "badge": "▶ ZOOM: FINGER",
+   "meter": 18,
+   "side": {
+    "bar": 0.1,
+    "text": "NONE",
+    "status": "OK",
+    "tone": "g"
+   },
+   "labels": [
+    {
+     "text": "VESSEL TIGHTENS",
+     "x": 150,
+     "y": 218,
+     "tx": 150,
+     "ty": 128,
+     "tone": "r",
+     "at": 1.2
+    }
+   ],
+   "sfx": [
+    {
+     "id": "heart",
+     "loop": true,
+     "vol": 0.4
+    }
+   ]
+  },
+  {
+   "id": "signs",
+   "text": "FIRST {y}PINS AND NEEDLES{/}, THEN {c}NUMB{/}, WHITE AND HARD.",
+   "meter": 8,
+   "side": {
+    "bar": 0.2,
+    "text": "COLD",
+    "status": "RISING",
+    "tone": "y"
+   }
+  },
+  {
+   "id": "ice",
+   "text": "{c}ICE CRYSTALS{/} GROW BETWEEN HIS CELLS.",
+   "badge": "▶▶ 30 MIN",
+   "meter": 2,
+   "side": {
+    "bar": 0.35,
+    "text": "ICE",
+    "status": "RISING",
+    "tone": "y"
+   },
+   "labels": [
+    {
+     "text": "ICE",
+     "x": 90,
+     "y": 186,
+     "tx": 60,
+     "ty": 128,
+     "tone": "c"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "crack",
+     "at": 0.6,
+     "vol": 0.4
+    }
+   ]
+  },
+  {
+   "id": "dry",
+   "text": "WATER LEAVES THE CELLS. THEY {r}SHRIVEL{/}.",
+   "meter": 0,
+   "side": {
+    "bar": 0.45,
+    "text": "FROST",
+    "status": "RISING",
+    "tone": "y"
+   }
+  },
+  {
+   "id": "wrong",
+   "text": "HIS FRIEND {r}RUBS{/} HIS HANDS WITH SNOW.",
+   "meter": 0,
+   "side": {
+    "bar": 0.5,
+    "text": "FROST",
+    "status": "RISING",
+    "tone": "y"
+   },
+   "sfx": [
+    {
+     "id": "splash",
+     "at": 0.5,
+     "vol": 0.3
+    }
+   ]
+  },
+  {
+   "id": "fail",
+   "kind": "fail",
+   "badge": "▶ ZOOM: FINGER",
+   "text": "THE ICE {r}SHREDS{/} THE FROZEN TISSUE.",
+   "meter": 0,
+   "meterTone": "r",
+   "side": {
+    "bar": 0.95,
+    "text": "TORN",
+    "status": "HIGH",
+    "tone": "r"
+   },
+   "labels": [
+    {
+     "text": "TORN CELLS",
+     "x": 140,
+     "y": 190,
+     "tx": 150,
+     "ty": 128,
+     "tone": "r",
+     "at": 0.9
+    }
+   ]
+  },
+  {
+   "id": "rewind",
+   "kind": "rewind",
+   "to": "wrong",
+   "meter": 0,
+   "side": {
+    "bar": 0.5,
+    "text": "FROST",
+    "status": "RISING",
+    "tone": "y"
+   }
+  },
+  {
+   "id": "inside",
+   "text": "{g}GET HIM INSIDE.{/} NO RUBBING. NO FIRE.",
+   "meter": 4,
+   "side": {
+    "bar": 0.5,
+    "text": "FROST",
+    "status": "STOPPED",
+    "tone": "y"
+   }
+  },
+  {
+   "id": "soak",
+   "text": "{g}WARM WATER{/}, {y}37-39 C{/}, FOR ABOUT {y}30 MIN{/}.",
+   "badge": "▶▶ 30 MIN",
+   "meter": 30,
+   "side": {
+    "bar": 0.4,
+    "text": "THAW",
+    "status": "SAFE",
+    "tone": "g"
+   },
+   "sfx": [
+    {
+     "id": "splash",
+     "at": 0.3,
+     "vol": 0.4
+    }
+   ]
+  },
+  {
+   "id": "melt",
+   "text": "THE CRYSTALS MELT. BLOOD {g}FLOWS BACK{/}.",
+   "badge": "▶ ZOOM: FINGER",
+   "meter": 32,
+   "side": {
+    "bar": 0.35,
+    "text": "LOW",
+    "status": "SAVED",
+    "tone": "g"
+   },
+   "labels": [
+    {
+     "text": "BLOOD RETURNS",
+     "x": 150,
+     "y": 218,
+     "tx": 150,
+     "ty": 128,
+     "tone": "g",
+     "at": 1.0
+    }
+   ],
+   "sfx": [
+    {
+     "id": "success",
+     "at": 1.4,
+     "vol": 0.5
+    },
+    {
+     "id": "heart",
+     "loop": true,
+     "vol": 0.4
+    }
+   ]
+  },
+  {
+   "id": "sting",
+   "text": "IT WILL {o}BURN{/} AND TURN RED. THAT IS {g}NORMAL{/}.",
+   "meter": 33,
+   "side": {
+    "bar": 0.35,
+    "text": "LOW",
+    "status": "SAVED",
+    "tone": "g"
+   }
+  },
+  {
+   "id": "refreeze",
+   "text": "COULD IT FREEZE AGAIN ON THE WAY? {r}DON'T THAW YET{/}.",
+   "meter": 32,
+   "side": {
+    "bar": 0.35,
+    "text": "LOW",
+    "status": "SAVED",
+    "tone": "g"
+   }
+  },
+  {
+   "id": "compare",
+   "kind": "compare",
+   "text": "SAME FINGERS. TWO CHOICES.",
+   "bad": "RUBBED",
+   "good": "WARM WATER",
+   "badAt": "fail",
+   "goodAt": "melt"
+  },
+  {
+   "id": "rule",
+   "kind": "rule",
+   "text": "NEVER RUB\n{y}FROZEN SKIN.{/}"
+  },
+  {
+   "id": "summary",
+   "kind": "summary",
+   "text": "WHITE, HARD, NUMB?\n{y}WARM WATER.{/} {r}NO RUBBING. NO FIRE.{/}"
+  },
+  {
+   "id": "poll",
+   "kind": "poll",
+   "text": "BE HONEST. YOU'D...",
+   "options": [
+    "RUB IT",
+    "SOAK IT"
+   ],
+   "pick": 1
+  }
+ ],
+ "post": {
+  "title": "Case 002: His fingers turn white in the snow. Why not rub them?",
+  "caption": "Frostbite: ice crystals form in the tissue, and rubbing grinds them into the cells. Rewarm in warm water (37-39 C) only when it cannot freeze again, and get medical care. Educational illustration, not medical advice.",
+  "hashtags": [
+   "#frostbite",
+   "#survival",
+   "#winter",
+   "#pixelart",
+   "#science",
+   "#lastsecondlab"
+  ],
+  "sources": [
+   "McIntosh SE et al. Wilderness Medical Society Clinical Practice Guidelines for the Prevention and Treatment of Frostbite: 2019 Update. Wilderness Environ Med 2019;30(4S):S19-S32 (no rubbing; warm water 37-39 C ~30 min; avoid thaw-refreeze)",
+   "Mayo Clinic: Frostbite - first aid (do not rub; warm water, not hot; no direct heat such as a fire or heating pad)",
+   "StatPearls: Frostbite (vasoconstriction, extracellular ice crystals, cellular dehydration)"
+  ]
+ }
+}

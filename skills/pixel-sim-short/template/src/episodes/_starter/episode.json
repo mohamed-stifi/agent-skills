@@ -1,0 +1,25 @@
+{
+  "id": "__SLUG__",
+  "handle": "@your.page",
+  "music": "tense",
+  "hud": {
+    "meter": {"label": "BRAIN BLOOD", "unit": "%", "good": "high", "max": 100},
+    "side": {"label": "TIME TO ACT"},
+    "tags": ["ILLUSTRATION", "TIME SPED UP"]
+  },
+  "beats": [
+    {"id": "hook", "kind": "hook", "text": "SITUATION IN ONE LINE.\n{y}WHY DO THIS?{/}"},
+    {"id": "setup", "text": "WHAT HAPPENED, WITH ONE {y}NUMBER{/}.", "meter": 60, "side": {"bar": 1, "clock": [60, 55], "status": "LEFT", "tone": "g"}},
+    {"id": "inside", "text": "WHAT GOES ON INSIDE HER {p}BODY{/}.", "meter": 50},
+    {"id": "wrong", "text": "WHAT MOST PEOPLE DO: {r}THE REFLEX{/}.", "meter": 40},
+    {"id": "fail", "kind": "fail", "text": "IT {r}FAILS{/}. SHOW WHY.", "meter": 10, "meterTone": "r", "side": {"bar": 0, "text": "0:00", "status": "TOO LATE", "tone": "r"}},
+    {"id": "rewind", "kind": "rewind", "to": "wrong", "meter": 40},
+    {"id": "right1", "text": "{g}STEP ONE{/} OF THE RIGHT WAY.", "meter": 60},
+    {"id": "right2", "text": "{g}STEP TWO{/}. THE METER RECOVERS.", "meter": 85},
+    {"id": "compare", "kind": "compare", "bad": "THE REFLEX", "good": "THE RIGHT WAY", "badAt": "fail", "goodAt": "right2"},
+    {"id": "rule", "kind": "rule", "text": "SHORT RULE.\n{y}EASY TO KEEP.{/}"},
+    {"id": "summary", "kind": "summary", "text": "CHECK THIS?\n{y}DO THIS.{/} {r}CALL 911.{/}"},
+    {"id": "poll", "kind": "poll", "text": "BE HONEST. YOU'D...", "options": ["REFLEX", "RIGHT WAY"], "pick": 1}
+  ],
+  "post": {"title": "", "caption": "", "hashtags": ["#firstaid", "#pixelart", "#science"], "sources": []}
+}
