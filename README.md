@@ -13,6 +13,7 @@ One repo = one source of truth: install by symlink and every agent updates with 
 | [video-style-extractor](skills/video-style-extractor/) | 1.0.1 | Example videos (links) → measured style guide (`style.md`) an agent can follow. | ffmpeg, uv |
 | [demo-video](skills/demo-video/) | 2.4.0 | Videos of a repo really being used, made to order: a feature demo, a tutorial, a how-it-works explainer, a pilot (test record) or a whole-project guide, for the audience you name. It maps the features, asks for what needs your hands, pilots it for real, then records it with a local neural voice, captions and chapters. | ffmpeg, uv, vhs, jq |
 | [product-promo-video](skills/product-promo-video/) | 1.1.0 | Product (link, repo or brief) → finished promo films: a ≤ 60 s story-driven 16:9 film + 15 s and 6 s cuts (or story, teaser, explainer, 9:16, 1:1), camera motion, UI drawn in code, the product's brand, voice-over, synthesized music and sound design, captions. Local & free. | node 18+, ffmpeg, uv, git |
+| [saql](skills/saql/) | 1.0.0 | Product → an interactive 3D page (C++ geometry, WebGL 2) or a finished film (MP4 with sound) made only from code: C++ path tracer, motion blur, synthesised score, Arabic titles. No image generators. Built on [saql-3d-stores](https://github.com/Pythonation/saql-3d-stores). | clang or gcc (C++17), python3, ffmpeg with libass |
 | [github-human-tasks](skills/github-human-tasks/) | 3.0.0 | Decisions and person-only tasks as watched GitHub issues (assigned to the human, labelled needs:human): an approved format (words → story → what we found → what others do → choose), a 🤖 header plus marker, a watcher, and how to record a decision and close it via PR. Also PR review with the human (a reference file): review sets of N (default 5), a PR watcher, merging on their word, and a liaison sub-agent. | gh, python3 |
 | [issue-driven-prs](skills/issue-driven-prs/) | 1.0.0 | Every PR starts from an issue written first: Vocabulary, Behaviors (Given / When / Then), Why, Impact. A tracking issue with one sub-issue per PR or stack layer, scenarios mapped to tests, stacks that close only their own issue, issue forms, a two-line AGENTS.md pointer. | gh |
 
@@ -21,7 +22,7 @@ One repo = one source of truth: install by symlink and every agent updates with 
 | Bundle | Skills | For |
 |---|---|---|
 | [idea-to-video](bundles/idea-to-video.txt) | explainer-short, video-style-extractor | learn a style from examples, then make videos in it |
-| [video-all](bundles/video-all.txt) | all four video skills | everything video |
+| [video-all](bundles/video-all.txt) | explainer-short, video-style-extractor, demo-video, product-promo-video, saql | everything video |
 | [github-workflow](bundles/github-workflow.txt) | issue-driven-prs, github-human-tasks | issues before PRs, and the human's decisions and reviews on GitHub |
 
 A bundle is just a text file listing skill names. Skills inside a bundle stay independent folders;
@@ -97,3 +98,4 @@ scripts/              install.sh, validate.sh, new-skill.sh, release.sh
 
 [MIT](LICENSE) © Mohamed Stifi, unless noted. Bundled fonts in `skills/explainer-short/template/public/fonts/`
 are under the SIL Open Font License (texts next to the fonts).
+`skills/saql/` is based on [saql-3d-stores](https://github.com/Pythonation/saql-3d-stores) (MIT, its licence is in the folder); its Reem Kufi font is under the SIL Open Font License.
