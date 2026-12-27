@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {SoundTrack} from './audio';
 import {BeatProvider, Episode, VoiceTimes, buildTimeline, ease, lerp, makeCtx} from './timeline';
-import {Badge, Callout, Caption, ComparePanel, Defs, DitherShade, HookCard, Hud, PollCard, RewindBanner, RuleCard, StepDots, Watermark, captionHeight} from './ui';
+import {Badge, BigHook, Callout, Caption, ComparePanel, Defs, DitherShade, HookCard, Hud, PollCard, RewindBanner, RuleCard, StepDots, Watermark, captionHeight} from './ui';
 import {C, VH, VW} from './theme';
 
 export type SceneComponent = React.FC;
@@ -36,7 +36,8 @@ export function makeEpisode(ep: Episode, Scene: SceneComponent, voice: VoiceTime
       </BeatProvider>
     );
 
-    const hudOn = !!ep.hud && ['caption', 'fail', 'rewind'].includes(kind) && tl.beats.slice(0, b.i + 1).some((x) => x.meter !== undefined);
+    const big = ep.hookStyle === 'big';
+    const hudOn = !!ep.hud && ['caption', 'fail', 'rewind', ...(big ? ['hook'] : [])].includes(kind) && tl.beats.slice(0, b.i + 1).some((x) => x.meter !== undefined);
     const capY = hudOn ? 86 : 44;
     const t = real.t;
     const mid = (id?: string) => {
@@ -49,7 +50,7 @@ export function makeEpisode(ep: Episode, Scene: SceneComponent, voice: VoiceTime
         <svg width={VW} height={VH} viewBox={`0 0 ${VW} ${VH}`} shapeRendering="crispEdges" style={{display: 'block'}}>
           <Defs />
           {world(sceneCtx.frame)}
-          {kind === 'fail' && <DitherShade amount={ease(real.p * 1.3) * 0.24} y={capY + 30} h={VH - capY - 30} />}
+          {kind === 'fail' && <DitherShade amount={ease(real.p * 1.3) * 0.24 * (b.shade ?? 1)} y={capY + 30} h={VH - capY - 30} />}
           {hudOn && <Hud ctx={real} frame={frame} />}
           {ep.handle && <Watermark handle={ep.handle} y={hudOn ? 79 : 30} />}
           {b.badge && <Badge text={b.badge} frame={frame} />}
@@ -58,7 +59,7 @@ export function makeEpisode(ep: Episode, Scene: SceneComponent, voice: VoiceTime
             return <Callout key={i} text={l.text} x={l.x} y={l.y} tx={l.tx} ty={l.ty} color={l.tone ? C[l.tone] : C.text} show={show} />;
           })}
 
-          {kind === 'hook' && b.text && <HookCard text={b.text} t={t} y={capY} />}
+          {kind === 'hook' && b.text && (big ? <BigHook text={b.text} y={capY + 4} /> : <HookCard text={b.text} t={t} y={capY} />)}
           {(kind === 'caption' || kind === 'fail' || kind === 'summary') && b.text && (
             <>
               <Caption text={b.text} y={capY} t={t} line={kind === 'fail' ? C.r : C.boxLine} />

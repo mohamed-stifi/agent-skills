@@ -47,9 +47,15 @@ beats.forEach((b, i) => {
     if (opens !== closes) E(`${where}: ${opens} color tags opened, ${closes} closed`);
     const bad = [...new Set([...plain(b.text).toUpperCase()].filter((c) => !GLYPHS.has(c)))];
     if (bad.length) E(`${where}: characters not in the pixel font: ${bad.join(' ')}`);
-    const max = kind === 'rule' ? 17 : kind === 'hook' ? 34 : 38;
+    const big = kind === 'hook' && ep.hookStyle === 'big';
+    const max = big ? 11 : kind === 'rule' ? 17 : kind === 'hook' ? 34 : 38;
     const ls = lines(b.text, max);
-    if (ls.length > 2 && kind !== 'summary') E(`${where}: ${ls.length} lines (max 2 at ${max} chars) -> shorten: "${plain(b.text)}"`);
+    if (big) {
+      if (ls.length > 3) E(`${where}: big hook has ${ls.length} lines (max 3 at 11 chars)`);
+      if (ls.some((l) => l.length > 11)) E(`${where}: big hook word longer than 11 characters`);
+      if (words(b.text) > 6) E(`${where}: big hook has ${words(b.text)} words (max 6)`);
+      if (b.meter === undefined) E(`${where}: big hook needs "meter" so the HUD is on from frame 0`);
+    } else if (ls.length > 2 && kind !== 'summary') E(`${where}: ${ls.length} lines (max 2 at ${max} chars) -> shorten: "${plain(b.text)}"`);
     if (ls.length > 3) E(`${where}: summary has ${ls.length} lines (max 3)`);
     if (kind === 'caption' && words(b.text) > 14) W(`${where}: ${words(b.text)} words; keep captions <= 12 words`);
     if (['caption', 'fail'].includes(kind) && opens === 0) W(`${where}: no colored keyword; color 1-2 key words`);
@@ -80,8 +86,9 @@ if (hook && !/\?/.test(plain(hook.text))) W('hook should end with a "WHY ...?" q
 
 const total = beats.reduce((a, b) => a + autoSec(b), 0);
 if (ep.voice?.enabled && !Object.keys(voice).length) W('voice is enabled but voice.json is missing -> run scripts/voice.sh <slug> first (durations will change)');
-if (total < 55) W(`total ${total.toFixed(1)} s; target 60-72 s (add a beat or two)`);
-if (total > 75) E(`total ${total.toFixed(1)} s; max 75 s (cut beats or words)`);
+const [lo, hi] = ep.target ?? [55, 75];
+if (total < lo) W(`total ${total.toFixed(1)} s; target ${lo}-${hi} s (add a beat)`);
+if (total > hi) E(`total ${total.toFixed(1)} s; max ${hi} s (cut beats or words)`);
 if (!(ep.post?.sources?.length >= 2)) E('post.sources needs at least 2 trusted sources (Red Cross, AHA, NHS, Mayo Clinic, WHO, CDC...)');
 if (!ep.post?.caption) W('post.caption missing (text for the TikTok description)');
 
