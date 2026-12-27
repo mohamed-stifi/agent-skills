@@ -1,0 +1,3 @@
+films/*/build/
+films/*/out/
+__pycache__/
