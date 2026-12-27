@@ -1,5 +1,15 @@
 # Changelog — pixel-sim-short
 
+## 1.2.0 — 2026-12-27
+From publishing the first videos: the hook was calm, its text was tiny on a phone, and nothing checked it before the full render.
+- Hook gate `scripts/hook.sh`: only the first 3 s as a full-size MP4, a strip, and measured checks (motion in frame 0, no calm or
+  empty moment, text size, word count, HUD) plus three things to look at.
+- `"hookStyle": "big"`: outlined text at 7.3 % of the height, whole from frame 0, with the HUD on. Default for new episodes; older episodes keep the card.
+- `"target": [min, max]` seconds per episode; `"shade"` on fail beats.
+- Audio normalised to −14 LUFS; `scripts/qc.mjs` checks the final MP4 after each render.
+- `templates/post.txt`: the post text is filled from `episode.json`, a missing field stops it; `setup.sh` never overwrites your template.
+- `tests/gates.sh`: behaviour tests for check, post, hook check and QC (run in CI).
+
 ## 1.1.0 — 2026-12-26
 From a reel explaining how @8bit_sciences (150M views) videos are made with Claude, keeping only the free and light steps
 (script + shot list, Pixelorama layers, code animation, FFmpeg) and replacing the paid/heavy ones (ElevenLabs, Unreal, Blender):
