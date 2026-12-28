@@ -2,7 +2,7 @@
 name: pixel-sim-short
 description: Turn a health, first-aid, disaster-survival, body or "how it works" topic into a finished vertical pixel-art simulation short (TikTok / Reels / Shorts, 1080x1920 MP4 + cover + post text) in the no-voice "game HUD + x-ray lens + wrong way → rewind → right way" style of viral pixel medical channels — locally and free (Remotion, generated chiptune/SFX, no paid APIs, no AI video). Use when the user asks for a pixel-art / 8-bit / retro science or first-aid video, "a video like the.night.clinic or 8bit science", "why X? first-aid or survival short" (earthquake, flood, fire, rip current...), or gives a list of topics to turn into such videos.
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
   author: mohamed-stifi
 ---
 
@@ -15,7 +15,9 @@ One video per topic. Follow the steps **in order, once**. A batch of topics = re
 
 ## Hard limits
 
-- Ask the user nothing unless there is no topic at all. Decide audience/emergency number yourself
+- When the `content-studio` skill runs the video, its plan, gates and roles replace steps 3 and the questions below; `render.sh` and `hook.sh` stop until
+  `../content/gate.mjs` says the needed gates are approved.
+- Otherwise ask the user nothing unless there is no topic at all. Decide audience/emergency number yourself
   (default English, "911"; Morocco audience → "15" or "141", Europe → "112") and state the choice in the reply.
 - Facts: every number and instruction must come from ≥ 2 trusted sources (Red Cross / AHA / ERC / NHS / Mayo Clinic /
   WHO / CDC / peer-reviewed). If sources disagree, use the safer instruction. Never give a drug dose or a diagnosis.
