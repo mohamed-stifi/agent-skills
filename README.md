@@ -8,7 +8,8 @@ One repo = one source of truth: install by symlink and every agent updates with 
 
 | Skill | Version | What it does | Needs |
 |---|---|---|---|
-| [explainer-short](skills/explainer-short/) | 1.1.0 | Idea → finished vertical explainer video (MP4 1080×1920 + .srt + cover + upload text) in a dark-canvas, hand-lettered, one-continuous-diagram tech style. Local & free. | node 18+, ffmpeg, uv |
+| [content-studio](skills/content-studio/) | 1.0.0 | Runs a short-video channel in any niche with a team: analyst, researcher, writer, critic, animator and fresh-eyes viewer. Approval gates enforced by a script the render scripts obey. | node 18+, a style skill |
+| [explainer-short](skills/explainer-short/) | 1.1.1 | Idea → finished vertical explainer video (MP4 1080×1920 + .srt + cover + upload text) in a dark-canvas, hand-lettered, one-continuous-diagram tech style. Local & free. | node 18+, ffmpeg, uv |
 | [pixel-sim-short](skills/pixel-sim-short/) | 1.1.0 | Health / first-aid / body topic → finished no-voice pixel-art simulation short (MP4 1080×1920 + cover + post text with sources): game HUD meter, typewriter captions, x-ray lens, wrong way → rewind → right way → ✗/✓ compare → rule → poll loop. Local & free. | node 18+, ffmpeg |
 | [video-style-extractor](skills/video-style-extractor/) | 1.0.1 | Example videos (links) → measured style guide (`style.md`) an agent can follow. | ffmpeg, uv |
 | [demo-video](skills/demo-video/) | 2.4.0 | Videos of a repo really being used, made to order: a feature demo, a tutorial, a how-it-works explainer, a pilot (test record) or a whole-project guide, for the audience you name. It maps the features, asks for what needs your hands, pilots it for real, then records it with a local neural voice, captions and chapters. | ffmpeg, uv, vhs, jq |
@@ -20,8 +21,8 @@ One repo = one source of truth: install by symlink and every agent updates with 
 
 | Bundle | Skills | For |
 |---|---|---|
-| [idea-to-video](bundles/idea-to-video.txt) | explainer-short, video-style-extractor | learn a style from examples, then make videos in it |
-| [video-all](bundles/video-all.txt) | all four video skills | everything video |
+| [idea-to-video](bundles/idea-to-video.txt) | content-studio, explainer-short, pixel-sim-short, video-style-extractor | run a channel: learn a style from examples, then make videos in it |
+| [video-all](bundles/video-all.txt) | all video skills | everything video |
 | [github-workflow](bundles/github-workflow.txt) | issue-driven-prs, github-human-tasks | issues before PRs, and the human's decisions and reviews on GitHub |
 
 A bundle is just a text file listing skill names. Skills inside a bundle stay independent folders;
