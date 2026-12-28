@@ -96,7 +96,7 @@ if (bigText) {
 } else for (const k of ['fail', 'rewind', 'compare', 'rule']) if (!kinds.includes(k)) W(`no "${k}" beat; the format works best with wrong-way -> rewind -> right-way -> compare -> rule`);
 if (ep.hud && !beats.some((b) => b.meter !== undefined)) E('hud is set but no beat sets "meter"');
 const hook = beats.find((b) => (b.kind ?? 'caption') === 'hook');
-if (hook && !/\?/.test(plain(hook.text))) W('hook should end with a "WHY ...?" question');
+if (!bigText && hook && !/\?/.test(plain(hook.text))) W('hook should end with a "WHY ...?" question');
 
 const total = beats.reduce((a, b) => a + autoSec(b), 0);
 if (ep.voice?.enabled && !Object.keys(voice).length) W('voice is enabled but voice.json is missing -> run scripts/voice.sh <slug> first (durations will change)');
