@@ -2,7 +2,7 @@
 name: pixel-sim-short
 description: Turn a health, first-aid, disaster-survival, body or "how it works" topic into a finished vertical pixel-art simulation short (TikTok / Reels / Shorts, 1080x1920 MP4 + cover + post text) in the no-voice "game HUD + x-ray lens + wrong way → rewind → right way" style of viral pixel medical channels — locally and free (Remotion, generated chiptune/SFX, no paid APIs, no AI video). Use when the user asks for a pixel-art / 8-bit / retro science or first-aid video, "a video like the.night.clinic or 8bit science", "why X? first-aid or survival short" (earthquake, flood, fire, rip current...), or gives a list of topics to turn into such videos.
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
   author: mohamed-stifi
 ---
 
@@ -107,6 +107,18 @@ Then open `out/SLUG/phone.png` (one frame per beat at 360 px wide, real phone si
 and no text may cover a face or the action. Fix by cutting words, never by shrinking the text.
 `bash scripts/ui-check.sh SLUG` shows about where TikTok's buttons and caption sit: keep the main object out of them (y < 388, x < 238).
 The post text comes from `STUDIO/templates/post.txt`; put the page's fixed hashtags, emergency numbers and disclaimer there.
+
+## Changing a finished video (do not render everything again)
+
+When the user asks for a change to a frame, a scene or some seconds: edit only the code of that beat, then draw only that part.
+```bash
+cd STUDIO && bash scripts/render.sh SLUG --beat hook,see      # or --from 1.5 --to 3 (seconds)
+bash scripts/hook.sh SLUG --cached                            # only if the first 3 s changed; draws nothing
+```
+The other frames come from `out/SLUG/cache` (saved by the last full render). One frame out of 10 outside the part is drawn and compared,
+so a change that leaks into another scene stops with `PART: …` and the old video stays. Then add the beats it names, or render in full.
+Render in full when: a beat gets longer or shorter, or shared code changed (kit, art used by many scenes). Sound is made again only if it changed.
+Look at the changed part only, and tell the user which seconds changed.
 
 ## Reply
 

@@ -1,5 +1,10 @@
 # Changelog — pixel-sim-short
 
+## 1.4.0 — 2026-12-28
+- Change a part without drawing the whole video: `render.sh SLUG --beat id,id` or `--from s --to s`. Frames and sound of the last render are kept
+  in `out/SLUG/cache` (about 11 MB for 23 s). Frames outside the part are spot-checked; a change that leaks elsewhere is refused and the video is not touched.
+- `hook.sh SLUG --cached` cuts the hook from the last render in about 1 s.
+
 ## 1.3.0 — 2026-12-28
 From the review of a finished episode: a strong hook, then small thin captions and orders without a reason to stay.
 - `"textStyle": "big"`: captions x2 (letters 56 px, strokes 8 px) with a black outline, whole from their first frame; the rule card no longer

@@ -8,7 +8,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@remotion/bundler": "4.0.539",
     "@remotion/cli": "4.0.539",
+    "@remotion/renderer": "4.0.539",
     "@remotion/fonts": "4.0.539",
     "remotion": "4.0.539",
     "react": "19.3.1",
