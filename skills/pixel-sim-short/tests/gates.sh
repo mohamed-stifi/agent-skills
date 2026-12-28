@@ -119,5 +119,6 @@ pids=()
 for p in "${parts[@]}"; do
   ( mkdir "$T/$p" && cp -R "$SKILL/template/." "$T/$p/" && cd "$T/$p" && mkdir -p src/episodes/t out/t || exit 1; "$p"; exit $fail ) >"$T/$p.log" 2>&1 & pids+=($!)
 done
-bad=0; for i in "${!parts[@]}"; do wait "${pids[$i]}" || bad=1; cat "$T/${parts[$i]}.log"; done
+bad=0; node "$SKILL/tests/parts.mjs" || bad=1
+for i in "${!parts[@]}"; do wait "${pids[$i]}" || bad=1; cat "$T/${parts[$i]}.log"; done
 [ $bad = 0 ] && echo "ALL OK" || { echo "TESTS FAILED"; exit 1; }

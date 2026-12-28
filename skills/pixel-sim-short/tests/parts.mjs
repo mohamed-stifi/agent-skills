@@ -1,0 +1,38 @@
+// Which frames a partial render draws and compares. Run by tests/gates.sh.
+import {guardFrames, nameFrames, partFrames, sameTiming} from '../template/scripts/parts.mjs';
+const beats = [{id: 'hook', from: 0, dur: 60}, {id: 'mid', from: 60, dur: 45}, {id: 'end', from: 105, dur: 30}];
+const seq = (a, b) => Array.from({length: b - a + 1}, (_, i) => a + i);
+let bad = 0;
+const is = (name, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) bad = 1; console.log(`${ok ? 'ok   ' : 'FAIL '} ${name}`); if (!ok) console.log('        got', JSON.stringify(got), 'want', JSON.stringify(want)); };
+const error = (f) => { try { f(); return 'none'; } catch (e) { return e.message; } };
+
+is('part draws exactly the frames of a beat', partFrames(beats, {beat: 'mid'}), seq(60, 104));
+is('part draws several beats, in order, once each', partFrames(beats, {beat: 'end,mid,end'}), seq(60, 134));
+is('part draws the frames between two times', partFrames(beats, {from: '1', to: '2'}), seq(30, 59));
+is('part keeps a frame that is only partly inside the times', partFrames(beats, {from: '1.01', to: '1.99'}), seq(30, 59));
+is('part without an end goes to the last frame', partFrames(beats, {from: '4'}), seq(120, 134));
+is('part without a start begins at the first frame', partFrames(beats, {to: '0.1'}), seq(0, 2));
+is('part stops at the end of the video', partFrames(beats, {from: '4', to: '99'}), seq(120, 134));
+is('part adds a beat and a time range together', partFrames(beats, {beat: 'end', to: '0.1'}), [...seq(0, 2), ...seq(105, 134)]);
+is('part refuses an unknown beat and lists the real ones', error(() => partFrames(beats, {beat: 'nope'})), 'unknown beat "nope"; beats: hook, mid, end');
+is('part refuses a range that ends before it starts', /^bad range/.test(error(() => partFrames(beats, {from: '2', to: '1'}))), true);
+is('part refuses a range after the end', /^bad range/.test(error(() => partFrames(beats, {from: '4.5'}))), true);
+is('part refuses a time that is not a number', /^bad range/.test(error(() => partFrames(beats, {from: 'x'}))), true);
+const g = guardFrames(beats, seq(60, 104));
+is('guard never compares a frame of the part', g.filter((f) => f >= 60 && f <= 104), []);
+is('guard compares both sides of the part and both ends of the other beats', [0, 59, 105, 134].every((f) => g.includes(f)), true);
+is('guard touches the frames next to a part inside a beat', [29, 40].every((f) => guardFrames(beats, seq(30, 39)).includes(f)), true);
+is('guard leaves no gap longer than 10 frames', Math.max(...guardFrames(beats, []).map((f, i, a) => f - (a[i - 1] ?? 0))) <= 10, true);
+is('guard stays inside the video', guardFrames(beats, seq(105, 134)).every((f) => f >= 0 && f < 135) && guardFrames(beats, seq(0, 59)).every((f) => f >= 0), true);
+is('old frames are reused when the timing is the same', sameTiming(beats, beats.map((b) => ({...b, text: 'x'}))), true);
+is('old frames are not reused when a beat is longer', sameTiming(beats, [{...beats[0], dur: 61}, ...beats.slice(1)]), false);
+is('old frames are not reused when a beat moved', sameTiming(beats, [beats[0], {...beats[1], from: 61}, beats[2]]), false);
+is('old frames are not reused when two beats swap names', sameTiming(beats, beats.map((b, i) => ({...b, id: ['hook', 'end', 'mid'][i]}))), false);
+is('a leak is reported with the beat and its seconds', nameFrames(beats, [60, 104]), ['mid (2.0-3.5 s)']);
+is('a leak in two beats names both', nameFrames(beats, [59, 105]), ['hook (0.0-2.0 s)', 'end (3.5-4.5 s)']);
+is('part refuses a start before the video', /^bad range/.test(error(() => partFrames(beats, {from: '-1', to: '1'}))), true);
+is('part refuses an empty range', /^bad range/.test(error(() => partFrames(beats, {from: '2', to: '2'}))), true);
+is('part refuses a start exactly at the end', /^bad range/.test(error(() => partFrames(beats, {from: '4.5', to: '5'}))), true);
+is('guard compares the first frame of a beat away from the part', guardFrames(beats, []).includes(105), true);
+is('guard compares the frames just before and after a part', [31, 37].every((f) => guardFrames(beats, seq(32, 36)).includes(f)), true);
+process.exit(bad);
