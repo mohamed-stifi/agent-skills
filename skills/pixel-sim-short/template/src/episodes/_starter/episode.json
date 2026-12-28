@@ -1,6 +1,7 @@
 {
   "id": "__SLUG__",
   "handle": "@your.page",
+  "hookStyle": "big",
   "music": "tense",
   "hud": {
     "meter": {"label": "BRAIN BLOOD", "unit": "%", "good": "high", "max": 100},
@@ -8,7 +9,7 @@
     "tags": ["ILLUSTRATION", "TIME SPED UP"]
   },
   "beats": [
-    {"id": "hook", "kind": "hook", "text": "SITUATION IN ONE LINE.\n{y}WHY DO THIS?{/}"},
+    {"id": "hook", "kind": "hook", "text": "ONE DANGER\n{y}WHY THIS?{/}", "meter": 70, "side": {"bar": 1, "clock": [65, 60], "status": "LEFT", "tone": "g"}},
     {"id": "setup", "text": "WHAT HAPPENED, WITH ONE {y}NUMBER{/}.", "meter": 60, "side": {"bar": 1, "clock": [60, 55], "status": "LEFT", "tone": "g"}},
     {"id": "inside", "text": "WHAT GOES ON INSIDE HER {p}BODY{/}.", "meter": 50},
     {"id": "wrong", "text": "WHAT MOST PEOPLE DO: {r}THE REFLEX{/}.", "meter": 40},

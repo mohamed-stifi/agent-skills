@@ -2,7 +2,7 @@
 name: pixel-sim-short
 description: Turn a health, first-aid, disaster-survival, body or "how it works" topic into a finished vertical pixel-art simulation short (TikTok / Reels / Shorts, 1080x1920 MP4 + cover + post text) in the no-voice "game HUD + x-ray lens + wrong way → rewind → right way" style of viral pixel medical channels — locally and free (Remotion, generated chiptune/SFX, no paid APIs, no AI video). Use when the user asks for a pixel-art / 8-bit / retro science or first-aid video, "a video like the.night.clinic or 8bit science", "why X? first-aid or survival short" (earthquake, flood, fire, rip current...), or gives a list of topics to turn into such videos.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   author: mohamed-stifi
 ---
 
@@ -55,13 +55,22 @@ sfx). Then:
 ```bash
 cd STUDIO && node scripts/check.mjs SLUG
 ```
-Stop condition: `CHECK OK`, total 60–72 s. Treat warnings as advice; fix the ones about missing beats.
+Stop condition: `CHECK OK`, total 60–72 s, or inside `"target": [min, max]` if the user wants another length (e.g. `[25, 35]`). Treat warnings as advice; fix the ones about missing beats.
 
 ## Step 5 — Visuals = `Scene.tsx`
 
 Read `references/visual-guide.md` and `references/kit-api.md`. Write `STUDIO/src/episodes/SLUG/Scene.tsx`:
 one backdrop, 2–3 `Person`s, props, and a `Lens` on the organ for each mechanism beat. Drive every change from
 `useBeat()` (`after`, `since`, `ramp`), never from raw frames. Then `npx tsc --noEmit` must print nothing.
+
+## Step 5a — Hook gate (before the other beats)
+
+Build the first 3 s of the Scene first, then:
+```bash
+cd STUDIO && bash scripts/hook.sh SLUG      # out/SLUG/hook.mp4 (full size) + hook-strip.png + PASS/FAIL list
+```
+Stop condition: `HOOK GATE: measured checks pass`, and you answered the three `LOOK` lines by opening `hook-strip.png`.
+At most 2 tries; then change the hook idea, not the details. If the user wants to approve steps, send `hook.mp4` and stop here.
 
 ## Step 5b — Voice (only if `"voice": {"enabled": true}`)
 
@@ -87,6 +96,8 @@ caption (lens top ≥ y 125), nothing important below y≈400 (TikTok UI), compa
 cd STUDIO && bash scripts/render.sh SLUG
 ```
 ≈ 40 s per minute of video on a laptop (renders at 270×480, upscales ×4). Output: `out/SLUG/SLUG.mp4`, `cover.png`, `post.txt`.
+Stop condition: `QC: PASS` (length, size, loudness −14 LUFS ± 2, true peak, frame 0 not black). Render one episode at a time: two share a build cache.
+The post text comes from `STUDIO/templates/post.txt`; put the page's fixed hashtags, emergency numbers and disclaimer there.
 
 ## Reply
 

@@ -197,6 +197,20 @@ export const HookCard: React.FC<{text: string; y?: number; t: number}> = ({text,
   return <Caption text={text} y={y} t={t} typing={false} />;
 };
 
+/** Phone-size hook text: glyphs 35 px of 480 (7.3 %), whole from frame 0, outlined so it needs no box. */
+export const BIG_HOOK = {sx: 4, sy: 5, chars: 11};
+export const BigHook: React.FC<{text: string; y: number}> = ({text, y}) => {
+  const {sx, sy, chars} = BIG_HOOK;
+  const at = (dx: number, dy: number, t: string, color?: string) => (
+    <g key={`${dx},${dy}`} transform={`translate(${VW / 2 + dx} ${y + dy}) scale(${sx} ${sy})`}>
+      <PixelText text={t} x={0} y={0} align="center" maxChars={chars} color={color} />
+    </g>
+  );
+  const flat = text.replace(/\{[rgypcowd/]\}/g, '');
+  const ring = [-3, 0, 3].flatMap((dx) => [-3, 0, 3].map((dy) => [dx, dy])).filter(([dx, dy]) => dx || dy);
+  return <g>{ring.map(([dx, dy]) => at(dx, dy, flat, C.shadow))}{at(0, 0, text)}</g>;
+};
+
 export const RewindBanner: React.FC<{y: number; frame: number}> = ({y, frame}) => (
   <g>
     {Array.from({length: 7}).map((_, i) => (

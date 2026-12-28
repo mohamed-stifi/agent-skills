@@ -19,6 +19,7 @@ else
   cp -R "$SKILL/template/src/kit/." "$STUDIO/src/kit/"; cp -R "$SKILL/template/scripts/." "$STUDIO/scripts/"
   mkdir -p "$STUDIO/voice"; cp "$SKILL/template/voice/"*.py "$SKILL/template/voice/pyproject.toml" "$SKILL/template/voice/uv.lock" "$STUDIO/voice/"
   cp "$SKILL/template/tsconfig.json" "$STUDIO/"
+  mkdir -p "$STUDIO/templates"; [ -f "$STUDIO/templates/post.txt" ] || cp "$SKILL/template/templates/post.txt" "$STUDIO/templates/"  # yours: never overwritten
   for e in "$SKILL"/template/src/episodes/*/; do cp -R "${e%/}" "$STUDIO/src/episodes/"; done
 fi
 cd "$STUDIO"
