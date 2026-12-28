@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# Behaviour of the gates. usage: bash tests/gate.sh
+set -uo pipefail
+SKILL="$(cd "$(dirname "$0")/.." && pwd)"; T="$(mktemp -d "${TMPDIR:-/tmp}/gate.XXXXXX")"; trap 'rm -rf "$T"' EXIT
+fail=0
+gate() { node "$T/p/content/gate.mjs" "$@"; }
+# expect <pass|fail> <text in the output> <behaviour> <command...>
+expect() {
+  local want=$1 text=$2 name=$3 out rc; shift 3
+  out="$("$@" 2>&1)"; rc=$?
+  local code=0; [ "$want" = fail ] && code=1
+  if [ $rc = $code ] && grep -qF -- "$text" <<<"$out"; then echo "ok    $name"
+  else echo "FAIL  $name (exit $rc): $out"; fail=1; fi
+}
+facts() { # facts <javascript that changes f>
+  node -e 'const s=(u)=>({url:u,quote:"q",opened:"2026-12-28"});const f={value:"A dud firework can still burn inside.",facts:[{claim:"wait 30 min",sources:[s("https://www.a.org/1"),s("https://b.gov/2")]}]};eval(process.argv[1]);require("fs").writeFileSync(process.argv[2],JSON.stringify(f))' "$1" "$T/p/content/v/facts.json"; }
+fresh() { rm -rf "$T/p"; bash "$SKILL/scripts/start.sh" "$T/p" >/dev/null; gate new v >/dev/null; facts ''; echo plan >"$T/p/content/v/plan.md"; }
+report() { echo "report" >"$T/p/content/v/$1"; gate record v "$2" "${3:-ready}" >/dev/null; }
+upto() { # a video approved up to gate $1
+  fresh; gate approve v A yes >/dev/null; [ "$1" = A ] && return
+  report review.md critic; gate approve v B yes >/dev/null; [ "$1" = B ] && return
+  report viewer-hook.md viewer-hook; gate approve v C yes >/dev/null; [ "$1" = C ] && return
+  report viewer-frames.md viewer-frames; gate approve v D yes >/dev/null; }
+
+starting() {
+rm -rf "$T/p"; expect pass "READY" "an empty folder becomes a project" bash "$SKILL/scripts/start.sh" "$T/p"
+echo mine >"$T/p/brief.md"; expect pass "brief.md kept" "starting again says the brief is kept" bash "$SKILL/scripts/start.sh" "$T/p"
+expect pass mine "starting again does not change the brief" cat "$T/p/brief.md"
+gate new v >/dev/null; expect pass '"value"' "a new video gets the facts template" cat "$T/p/content/v/facts.json"
+expect pass "## Scenes" "a new video gets the plan template" cat "$T/p/content/v/plan.md"
+expect fail "already exists" "a video is not started twice" gate new v
+expect fail "facts are not ready" "the empty facts template is not approved" gate approve v A yes
+}
+
+rendering() {
+fresh;    expect fail "gate A (topic and facts) is not approved" "nothing is approved at the start" gate require v A
+          expect fail "has no gates yet" "an unknown video is refused" gate require other B
+upto A;   expect fail "gate B (scenes) is not approved" "hooks are refused before the scenes are approved" gate require v B
+upto B;   expect pass "ok" "hooks are allowed after the scenes are approved" gate require v B
+          expect pass "ok" "the three hook drafts share the gates of their video" gate require v-hook-b B
+          expect fail "gate C (hook) is not approved" "the final render is refused before the hook is approved" gate require v D
+upto C;   expect fail "gate D (frames) is not approved" "the final render is refused before the frames are approved" gate require v D
+upto D;   expect pass "ok" "the final render is allowed after all approvals" gate require v D
+echo more >>"$T/p/content/v/plan.md"; expect fail "plan.md changed" "a plan changed after its approval stops the render" gate require v D
+          expect pass "STALE" "status shows the stale approval" gate status v
+upto D; facts 'f.facts[0].claim="wait 20 min"'; expect fail "facts.json changed" "a fact changed after its approval stops the render" gate require v D
+}
+
+approving() {
+fresh;    expect fail "own words" "an approval without the user's words is refused" gate approve v A
+          expect fail "own words" "an approval with empty words is refused" gate approve v A " "
+          expect fail "gate must be" "an unknown gate is refused" gate approve v Z yes
+          expect fail "gate A" "the scenes cannot be approved before the topic" gate approve v B yes
+upto A; expect fail "report from the critic" "the scenes need a critic" gate approve v B yes
+report review.md critic; echo more >>"$T/p/content/v/plan.md"; expect fail "older plan.md" "a critic report about an older plan does not count" gate approve v B yes
+report review.md critic fix; expect pass 'verdict was "fix"' "the user can approve against the critic, and it is said" gate approve v B yes
+upto B;   expect fail "report from the viewer" "the hook needs a viewer" gate approve v C yes
+upto C;   expect fail "report from the viewer" "the frames need their own viewer" gate approve v D yes
+fresh;    expect fail "review.md first" "a review without its report is refused" gate record v critic ready
+          expect fail "usage: record" "a review with an unknown verdict is refused" gate record v critic great
+gate approve v A "oui, celui-ci" >/dev/null; expect pass 'oui, celui-ci' "status shows the user's words" gate status v
+}
+
+changing() {
+upto D; report review.md critic; gate approve v B again >/dev/null; expect fail "gate C" "a new story needs the hook approved again" gate require v D
+upto D; echo word >>"$T/p/content/v/plan.md"; gate approve v B "change this word" --small >/dev/null; expect pass "ok" "a small change keeps the other approvals" gate require v D
+upto A;   expect fail "already approved" "a first approval cannot be called small" gate approve v B yes --small
+}
+
+facts_rules() {
+fresh; facts 'f.value="Fire is dangerous."';              expect fail "tell a friend" "a value that is not a full sentence is refused" gate approve v A yes
+facts 'f.value="One two three four five six"';            expect pass "approved" "a value of six words is enough" gate approve v A yes
+facts 'f.facts[0].sources.pop()';                         expect fail "has 1" "one source is refused" gate approve v A yes
+facts 'f.facts[0].sources[1].url="https://a.org/other"';  expect fail "has 1" "two pages of the same site count once" gate approve v A yes
+facts 'delete f.facts[0].sources[1].quote';               expect fail "has 1" "a source without a quote does not count" gate approve v A yes
+facts 'f.facts[0].sources[1].opened="soon"';              expect fail "has 1" "a source without the day it was opened does not count" gate approve v A yes
+facts 'f.facts[0].sources[1].url="CDC"';                  expect fail "has 1" "a source name without a link does not count" gate approve v A yes
+facts 'f.facts.push({claim:"second"})';                   expect fail '"second"' "every fact is checked, not only the first" gate approve v A yes
+facts 'f.facts=[]';                                       expect fail "no_facts" "no facts without a reason is refused" gate approve v A yes
+facts 'f.facts=[];f.no_facts="a joke"';                   expect pass "approved" "a video without facts says why" gate approve v A yes
+echo '{' >"$T/p/content/v/facts.json";                    expect fail "not valid JSON" "broken facts are refused" gate approve v A yes
+}
+
+rounds() {
+fresh;    expect pass "round 1 of 2" "the first correction is counted" gate round v plan
+          expect pass "round 2 of 2" "the second correction is allowed" gate round v plan
+          expect fail "ask" "the third correction goes to the user" gate round v plan
+          expect pass "round 1 of 2" "another stage has its own count" gate round v hook
+          expect fail "already has gates" "adopt cannot skip the gates of a started video" gate adopt v "in a hurry"
+          expect fail "needs a reason" "adopt needs a reason" gate adopt old
+gate adopt old "made before the gates" >/dev/null; expect pass "ok" "an adopted old video can be rendered" gate require old D
+          expect pass "made before the gates" "status shows why a video was adopted" gate status old
+}
+
+missed_breaks() { # added after breaking gate.mjs on purpose
+upto A; rm "$T/p/content/v/plan.md"; report review.md critic; expect fail "plan.md is missing" "scenes cannot be approved without a plan" gate approve v B yes
+fresh; facts 'f.value="One two three four five"'; expect fail "tell a friend" "a value of five words is refused" gate approve v A yes
+fresh; facts 'f.facts[0].sources[0].url="https://awww.b.com/1";f.facts[0].sources[1].url="https://ab.com/2"'; expect pass "approved" "only a leading www is ignored when comparing sites" gate approve v A yes
+fresh; facts 'f.facts[0].sources[1].url="see https://c.org"';   expect fail "has 1" "a link inside other text does not count" gate approve v A yes
+fresh; facts 'f.facts[0].sources[1].url="http://b.gov/2"';      expect pass "approved" "an http source counts" gate approve v A yes
+fresh; facts 'f.facts[0].sources[1].opened="about 2026-12-28"'; expect fail "has 1" "the opened day is a date and nothing else" gate approve v A yes
+fresh; facts 'f.facts[0].sources[1].quote="  "';                expect fail "has 1" "a source with an empty quote does not count" gate approve v A yes
+fresh; expect pass "content/the-hook-of-it/" "-hook- in the middle of a name is part of the name" gate new the-hook-of-it
+upto B; expect pass "ok" "the third hook draft shares the gates too" gate require v-hook-c B
+fresh; expect fail "usage:" "a video name cannot leave the content folder" gate new ../outside
+fresh; mkdir "$T/p/content/w"; echo mine >"$T/p/content/w/plan.md"; gate new w >/dev/null; expect pass mine "a plan written before new is kept" cat "$T/p/content/w/plan.md"
+fresh; echo old >"$T/p/content/gate.mjs"; bash "$SKILL/scripts/start.sh" "$T/p" >/dev/null; expect pass "" "starting again updates the gate script" cmp "$SKILL/scripts/gate.mjs" "$T/p/content/gate.mjs"
+}
+
+# each group works in its own folder, at the same time
+all="starting rendering approving changing facts_rules rounds missed_breaks"; ROOT="$T"; pids=()
+for g in $all; do ( trap - EXIT; T="$ROOT/$g"; mkdir "$T"; "$g"; exit $fail ) >"$ROOT/$g.log" 2>&1 & pids+=($!); done
+bad=0; i=0
+for g in $all; do wait "${pids[$i]}" || bad=1; i=$((i+1)); echo "# $g"; cat "$ROOT/$g.log"; done
+[ $bad = 0 ] && echo "ALL OK" || { echo "TESTS FAILED"; exit 1; }
