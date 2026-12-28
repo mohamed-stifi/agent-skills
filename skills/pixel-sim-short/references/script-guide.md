@@ -70,6 +70,7 @@ left in the middle = shorten or strengthen; finished without reacting = change t
   "hookStyle": "big",         // big = phone-size hook text + HUD from frame 0 | card = the old small box
   "textStyle": "big",         // captions x2, outlined, whole at once; HUD = one number + one word | small = reference style
   "value": "A firework can look dead and still be burning inside.",  // value gate, required with big text
+  "cover": 2.4,               // optional: second used for cover.png, best just before the disaster
   "target": [60, 72],         // optional: allowed total seconds for check.mjs and qc.mjs
   "hud": {"meter": {"label": "BRAIN BLOOD", "unit": "%", "good": "high", "max": 100},
           "side": {"label": "TIME TO ACT"}, "tags": ["ILLUSTRATION", "TIME SPED UP"]},

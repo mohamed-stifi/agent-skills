@@ -35,6 +35,7 @@ export type Episode = {
   voice?: {enabled: boolean; name?: string; speed?: number}; // optional local TTS (scripts/voice.sh)
   hookStyle?: 'card' | 'big'; // big = phone-size hook text + HUD from frame 0 (needs `meter` on the hook beat)
   textStyle?: 'small' | 'big'; // big = captions x2 with an outline, whole at once, and a HUD with one number and one word
+  cover?: number; // seconds of the frame used as cover (default about 1 s)
   value?: string; // what the viewer will tell a friend (value gate, required with textStyle big)
   target?: [number, number]; // wanted total seconds, read by scripts/check.mjs and qc.mjs
   music?: 'tense' | 'chip' | 'none';

@@ -105,6 +105,7 @@ cd STUDIO && bash scripts/render.sh SLUG
 Stop condition: `QC: PASS` (length, size, loudness −14 LUFS ± 2, true peak, frame 0 not black). Render one episode at a time: two share a build cache.
 Then open `out/SLUG/phone.png` (one frame per beat at 360 px wide, real phone size): every text must be readable without zoom,
 and no text may cover a face or the action. Fix by cutting words, never by shrinking the text.
+`bash scripts/ui-check.sh SLUG` shows about where TikTok's buttons and caption sit: keep the main object out of them (y < 388, x < 238).
 The post text comes from `STUDIO/templates/post.txt`; put the page's fixed hashtags, emergency numbers and disclaimer there.
 
 ## Reply
