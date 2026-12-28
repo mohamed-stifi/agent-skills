@@ -2,6 +2,7 @@ import React, {createContext, useContext} from 'react';
 import {GlyphLine, PixelText, measure, parseMarkup, textWidth} from './font';
 import {BeatCtx, TimedBeat, TYPE_CPS, Side, clamp01, ease, lerp} from './timeline';
 import {C, FPS, Tone, VH, VW, tone} from './theme';
+import {BIG_CAPTION} from './textsize.js';
 
 // ---------------------------------------------------------------- shared defs (dither patterns)
 export const Defs: React.FC = () => (
@@ -76,6 +77,19 @@ export const Hud: React.FC<{ctx: BeatCtx; frame: number}> = ({ctx, frame}) => {
   const tn: Tone = beat.meterTone ?? autoTone(val, meta.good ?? 'high', max);
   const [s0, s1] = lastDefined<Side>(tl.beats, beat.i, (b) => b.side);
   const X = 16, Y = 16, W = 238;
+  if (ep.textStyle === 'big') {
+    const [, own] = lastDefined(tl.beats, beat.i, (b) => (b.meter !== undefined || b.hudText !== undefined ? b.hudText ?? '' : undefined));
+    const value = own || `${val.toFixed(meta.decimals ?? 0)}${meta.unit ?? ''}`;
+    const tag = cfg.tags?.[0];
+    return (
+      <g>
+        <Box x={X} y={Y} w={W} h={tag ? 48 : 29} line={C[tn]} />
+        <PixelText text={value} x={X + 6} y={Y + 4} scale={3} color={C[tn]} />
+        <PixelText text={s1?.status ?? meta.label} x={X + W - 6} y={Y + 8} scale={2} align="right" color={C[s1?.tone ?? tn]} />
+        {tag && <PixelText text={tag} x={X + W / 2} y={Y + 30} scale={2} align="center" color="#aab3d8" />}
+      </g>
+    );
+  }
   const valueText = val.toFixed(meta.decimals ?? 0);
   const ecgY = Y + 40;
   // ECG trace
@@ -141,6 +155,21 @@ export const Caption: React.FC<{text: string; y: number; t: number; typing?: boo
   );
 };
 
+/** Phone-size caption: letters 56 px high with 8 px strokes in the MP4, black outline, whole from its first frame. */
+export const BigCaption: React.FC<{text: string; y: number; line?: string}> = ({text, y, line = C.boxLine}) => {
+  const {scale, chars} = BIG_CAPTION;
+  const m = measure(text, chars, 'lg', scale);
+  const w = m.w + 16, h = m.h + 14, flat = text.replace(/\{[rgypcowd/]\}/g, '');
+  const ring = [-2, 0, 2].flatMap((dx) => [-2, 0, 2].map((dy) => [dx, dy])).filter(([dx, dy]) => dx || dy);
+  return (
+    <g>
+      <Box x={Math.round((VW - w) / 2)} y={y} w={w} h={h} line={line} />
+      {ring.map(([dx, dy]) => <PixelText key={`${dx},${dy}`} text={flat} x={VW / 2 + dx} y={y + 7 + dy} align="center" maxChars={chars} scale={scale} color="#000000" />)}
+      <PixelText text={text} x={VW / 2} y={y + 7} align="center" maxChars={chars} scale={scale} />
+    </g>
+  );
+};
+
 export const captionHeight = (text: string, scale = 1, maxChars = CAPTION_CHARS) => measure(text, maxChars, 'lg', scale).h + 8 * scale;
 
 const firstTone = (text = ''): string | undefined => {
@@ -164,28 +193,28 @@ export const StepDots: React.FC<{ctx: BeatCtx; y: number}> = ({ctx, y}) => {
   );
 };
 
-export const Watermark: React.FC<{handle: string; y: number}> = ({handle, y}) => (
-  <PixelText text={handle} x={VW / 2} y={y} size="sm" align="center" color="#8c94b8" />
+export const Watermark: React.FC<{handle: string; y: number; big?: boolean}> = ({handle, y, big}) => (
+  <PixelText text={handle} x={VW / 2} y={y} size={big ? 'lg' : 'sm'} align="center" color="#8c94b8" />
 );
 
-export const Badge: React.FC<{text: string; frame: number}> = ({text, frame}) => (
+export const Badge: React.FC<{text: string; frame: number; big?: boolean}> = ({text, frame, big}) => (
   <g opacity={Math.floor(frame / 12) % 2 === 0 ? 1 : 0.75}>
-    <PixelText text={text} x={6} y={6} size="sm" color={C.text} />
+    <PixelText text={text} x={6} y={big ? 4 : 6} size="sm" scale={big ? 2 : 1} color={C.text} />
   </g>
 );
 
 /** Scene label with a leader line, like "INSIDE HER LEGS" or "BRAIN". */
-export const Callout: React.FC<{text: string; x: number; y: number; tx: number; ty: number; color?: string; show?: number}> = ({
-  text, x, y, tx, ty, color = C.text, show = 1,
+export const Callout: React.FC<{text: string; x: number; y: number; tx: number; ty: number; color?: string; show?: number; big?: boolean}> = ({
+  text, x, y, tx, ty, color = C.text, show = 1, big,
 }) => {
   if (show <= 0) return null;
-  const w = textWidth(text.length, 'sm');
+  const s = big ? 2 : 1, w = textWidth(text.length, 'sm', s);
   const left = Math.round(Math.min(Math.max(tx - w / 2, 3), VW - w - 3));
   return (
     <g opacity={show}>
-      <line x1={left + w / 2} y1={ty + 6} x2={x} y2={y} stroke={color} strokeWidth={1} strokeDasharray="1 1" />
-      <rect x={left - 2} y={ty - 2} width={w + 4} height={9} fill={C.panel} opacity={0.85} />
-      <PixelText text={text} x={left} y={ty} size="sm" color={color} />
+      <line x1={left + w / 2} y1={ty + 6 * s} x2={x} y2={y} stroke={color} strokeWidth={1} strokeDasharray="1 1" />
+      <rect x={left - 2} y={ty - 2} width={w + 4} height={5 * s + 4} fill={C.panel} opacity={0.85} />
+      <PixelText text={text} x={left} y={ty} size="sm" scale={s} color={color} />
     </g>
   );
 };
@@ -197,12 +226,26 @@ export const HookCard: React.FC<{text: string; y?: number; t: number}> = ({text,
   return <Caption text={text} y={y} t={t} typing={false} />;
 };
 
-export const RewindBanner: React.FC<{y: number; frame: number}> = ({y, frame}) => (
+/** Phone-size hook text: glyphs 35 px of 480 (7.3 %), whole from frame 0, outlined so it needs no box. */
+export const BIG_HOOK = {sx: 4, sy: 5, chars: 11};
+export const BigHook: React.FC<{text: string; y: number}> = ({text, y}) => {
+  const {sx, sy, chars} = BIG_HOOK;
+  const at = (dx: number, dy: number, t: string, color?: string) => (
+    <g key={`${dx},${dy}`} transform={`translate(${VW / 2 + dx} ${y + dy}) scale(${sx} ${sy})`}>
+      <PixelText text={t} x={0} y={0} align="center" maxChars={chars} color={color} />
+    </g>
+  );
+  const flat = text.replace(/\{[rgypcowd/]\}/g, '');
+  const ring = [-3, 0, 3].flatMap((dx) => [-3, 0, 3].map((dy) => [dx, dy])).filter(([dx, dy]) => dx || dy);
+  return <g>{ring.map(([dx, dy]) => at(dx, dy, flat, C.shadow))}{at(0, 0, text)}</g>;
+};
+
+export const RewindBanner: React.FC<{y: number; frame: number; big?: boolean}> = ({y, frame, big}) => (
   <g>
     {Array.from({length: 7}).map((_, i) => (
       <rect key={i} x={0} y={(i * 71 + frame * 9) % VH} width={VW} height={2} fill="#ffffff" opacity={0.12} />
     ))}
-    <Caption text="{y}◀◀ REWIND{/}" y={y} t={9} typing={false} />
+    {big ? <BigCaption text="{y}◀◀ REWIND{/}" y={y} /> : <Caption text="{y}◀◀ REWIND{/}" y={y} t={9} typing={false} />}
   </g>
 );
 

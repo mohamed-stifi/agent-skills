@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # Render one episode: 270x480 PNG frames -> x4 nearest upscale -> 1080x1920 MP4 + cover + post.txt.
-# usage: bash scripts/render.sh <slug> [--sheet]   (run from the studio folder)
+# usage: bash scripts/render.sh <slug> [--sheet | --beat id,id | --from s --to s]   (run from the studio folder)
 #   --sheet: one still per beat into out/<slug>/sheet.png (fast layout check), no video.
+#   --beat / --from --to: after a full render, draw only this part again; the other frames are kept and spot-checked.
 set -euo pipefail
-SLUG="${1:?usage: render.sh <slug> [--sheet]}"
-MODE="${2:-}"
+SLUG="${1:?usage: render.sh <slug> [--sheet | --beat id,id | --from s --to s]}"; shift
+MODE="${1:-}"
+GATE="${CONTENT_GATE:-../content/gate.mjs}"   # approvals of the content-studio skill; without that file nothing is asked
+if [ -f "$GATE" ]; then node "$GATE" require "$SLUG" "$([ "$MODE" = "--sheet" ] && echo C || echo D)"; fi
 CONC="${CONCURRENCY:-$(( $(sysctl -n hw.ncpu 2>/dev/null || nproc) / 2 ))}"  # half the cores: keeps laptops cool
 node scripts/registry.mjs >/dev/null
 node scripts/check.mjs "$SLUG"
@@ -25,23 +28,23 @@ if [ "$MODE" = "--sheet" ]; then
   exit 0
 fi
 
-rm -rf "$OUT/frames"; mkdir -p "$OUT/frames"
+C="$OUT/cache"; mkdir -p "$C"
 echo "[1/3] frames ($TOTAL at 270x480, concurrency $CONC)"
-npx remotion render src/index.ts "$SLUG" "$OUT/frames" --sequence --image-format=png --concurrency="$CONC" --log=error
+CONCURRENCY="$CONC" node scripts/draw.mjs "$SLUG" "$@"
 echo "[2/3] audio"
-npx remotion render src/index.ts "$SLUG" "$OUT/audio.wav" --codec=wav --log=error
+KEY=$({ cat "src/episodes/$SLUG/episode.json" "src/episodes/$SLUG/voice.json" src/kit/audio.tsx src/kit/durations.js public/sfx/*.wav public/music/*.wav 2>/dev/null || true; } | shasum | cut -d' ' -f1)
+if [ -s "$C/audio.wav" ] && [ "$(cat "$C/audio.key" 2>/dev/null)" = "$KEY" ]; then echo "same sound, kept"
+else npx remotion render src/index.ts "$SLUG" "$C/audio.wav" --codec=wav --log=error; echo "$KEY" >"$C/audio.key"; fi
 echo "[3/3] upscale x4 + encode"
-FIRST=$(ls "$OUT/frames" | sed -n 1p); PATTERN=$(echo "$FIRST" | sed -E 's/[0-9]+\.png$//'); DIGITS=$(echo "$FIRST" | sed -E 's/.*[^0-9]([0-9]+)\.png$/\1/' | tr -d '\n' | wc -c | tr -d ' ')
-ffmpeg -loglevel error -y -framerate 30 -start_number 0 -i "$OUT/frames/${PATTERN}%0${DIGITS}d.png" -i "$OUT/audio.wav" \
+ffmpeg -loglevel error -y -framerate 30 -i "$C/frames/%05d.png" -i "$C/audio.wav" \
   -vf "scale=1080:1920:flags=neighbor" -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p -threads "$CONC" \
-  -c:a aac -b:a 192k -shortest -movflags +faststart "$OUT/$SLUG.mp4"
-ffmpeg -loglevel error -y -i "$OUT/frames/$(ls "$OUT/frames" | sed -n 30p)" -vf "scale=1080:1920:flags=neighbor" "$OUT/cover.png"
-rm -rf "$OUT/frames" "$OUT/audio.wav"
-node -e "
-const ep=require('./src/episodes/$SLUG/episode.json'); const p=ep.post||{};
-const t=[p.title, '', p.caption, '', (p.hashtags||[]).join(' '), '', 'Sources:', ...(p.sources||[]).map(s=>'- '+s)].filter(x=>x!==undefined).join('\n');
-require('fs').writeFileSync('$OUT/post.txt', t);"
+  -af loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,lowpass=f=16000,alimiter=limit=0.7:level=false -ar 48000 -c:a aac -b:a 256k -shortest -movflags +faststart "$OUT/$SLUG.mp4"
+COVER=$(node -p "Math.round((require('./src/episodes/$SLUG/episode.json').cover ?? 0.97) * 30)")  # "cover": seconds, the moment before the disaster
+ffmpeg -loglevel error -y -i "$C/frames/$(printf %05d "$COVER").png" -vf "scale=1080:1920:flags=neighbor" "$OUT/cover.png"
+node scripts/post.mjs "$SLUG"
 ffprobe -v error -show_entries format=duration,size -of default=nw=1 "$OUT/$SLUG.mp4"
 echo "VIDEO: $PWD/$OUT/$SLUG.mp4"
 echo "COVER: $PWD/$OUT/cover.png"
 echo "POST:  $PWD/$OUT/post.txt"
+bash scripts/phone.sh "$SLUG"
+node scripts/qc.mjs "$SLUG"

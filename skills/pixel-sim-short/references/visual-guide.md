@@ -18,6 +18,8 @@ y 400–480   floor only; TikTok's caption/buttons cover it. Right edge x>235 is
   `HIP` (unscaled): stand/worried/point 48 · kneel/lean 24 · sit 24 (feet hang to the floor; seat top = floor − 24·s) ·
   slump 22 · sitFloor/propped 5 (on the ground, legs straight) · lie/fallen/legsUp 9 (`rot={-90}`, head goes left).
   Couch seat top = `FLOOR - 32`; bed top = `FLOOR - 42` (at s 1.6).
+- **Big hook text** (`hookStyle: "big"`) ends at about y 218 with 3 lines: heads and action stay below it.
+- With big text the HUD shows only the first of `hud.tags`. Set `handle` to the real page.
 - **Lens safe zone**: centre y 175–360, radius 40–50, so its top stays below the caption (y ≥ 125). `labelAt` y ≥ 125.
   If the body part is higher, put the lens beside the person and let the callout line point at the part.
 - `Park` is a night scene; its grass starts at `floorY`. All backdrops are night except `Hospital`.

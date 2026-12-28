@@ -20,6 +20,20 @@ The style comes from measuring 17 viral reference videos (`style.md`). There is 
 Variant for "how it works" topics (8bit style, 30–40 s): hook → 4–6 captions with `badge` time skips (`▶▶ DAY 1-5`)
 → rule → poll; set `"music": "chip"` and skip fail/rewind/compare.
 
+## Keep the viewer after the hook (use with `"textStyle": "big"`)
+
+The table above is the reference style. For a small page, plan the scenes against these questions instead:
+
+1. **Open question.** At second 2 the answer is not visible yet: not in the picture, not in the text, not in the HUD (use `"hudText": "??"`).
+2. **Promise before second 6.** The viewer knows what they will find out.
+3. **Show more than the character knows.** An x-ray of the danger while the person walks towards it holds better than a caption about it.
+4. **One idea, with its why.** Every beat adds something new. If a beat only repeats an order, cut it.
+5. **Best moment after the middle.** Hint at it early, show it late.
+6. **One request at the end** (`post.ask`), the same in the video and in the post. Then no poll. The last shot returns to the first.
+
+The length comes from the idea; set `"target"` after the scene list. Judge with real numbers after 24 h: left in the first 3 s = change the hook;
+left in the middle = shorten or strengthen; finished without reacting = change the ending or the topic. One video is a hypothesis, not a rule.
+
 ## Beat fields
 
 ```jsonc
@@ -30,6 +44,9 @@ Variant for "how it works" topics (8bit style, 30–40 s): hook → 4–6 captio
   "meter": 2,                    // HUD left value; animates from the previous beat's value
   "meterTone": "r",              // optional: force the color (else auto from hud.meter.good/max)
   "side": {"bar": 0.99, "clock": [270, 268], "clockFormat": "hm", "status": "LEFT", "tone": "g"},
+  "shade": 0,                    // optional, fail beat: dither darkening 0..1 (default 1); lower it when it hides the action
+  "silent": true,                // optional, caption beat without text: the picture speaks (needs "sec")
+  "hudText": "??",               // optional, big text: shown instead of the number ("??", "MIN 5")
   "flat": true,                  // optional: ECG goes flat (cardiac arrest)
   "badge": "▶▶ 9 HOURS LATER",   // optional: top-left shot timer / time skip ("▶ ZOOM: FINGER", "▶▶ 30 MIN")
   "labels": [{"text": "ICE", "x": 90, "y": 186, "tx": 60, "ty": 128, "tone": "c", "at": 0.6}],  // shot labels: point (x,y), text at (tx,ty), appear at `at` s
@@ -50,12 +67,22 @@ Variant for "how it works" topics (8bit style, 30–40 s): hook → 4–6 captio
 {
   "id": "<slug>", "handle": "@yourpage", "music": "tense",      // tense | chip | none
   "voice": {"enabled": false, "name": "am_michael", "speed": 1.1},  // optional local Kokoro voice (am_michael, af_heart, bm_george...)
+  "hookStyle": "big",         // big = phone-size hook text + HUD from frame 0 | card = the old small box
+  "textStyle": "big",         // captions x2, outlined, whole at once; HUD = one number + one word | small = reference style
+  "value": "A firework can look dead and still be burning inside.",  // value gate, required with big text
+  "cover": 2.4,               // optional: second used for cover.png, best just before the disaster
+  "target": [60, 72],         // optional: allowed total seconds for check.mjs and qc.mjs
   "hud": {"meter": {"label": "BRAIN BLOOD", "unit": "%", "good": "high", "max": 100},
           "side": {"label": "TIME TO ACT"}, "tags": ["ILLUSTRATION", "TIME SPED UP"]},
   "beats": [...],
-  "post": {"title": "...", "caption": "...", "hashtags": ["#firstaid", "#pixelart", ...], "sources": ["...", "..."]}
+  "post": {"title": "...", "caption": "...", "hashtags": ["#firstaid", "#pixelart", ...], "sources": ["...", "..."]}  // + any field your templates/post.txt uses
+  // with big text also "ask": the one request, e.g. "Send this to whoever lights the fireworks."
 }
 ```
+**Big text**: captions, rule and summary ≤ 2 lines of ≤ 18 characters. Letters are 56 px with 8 px strokes in the MP4 (small text: 28 and 4).
+The HUD shows `hudText` (or the meter value) and `side.status` (or the meter label); `side.bar`, `clock` and `text` are not drawn.
+**Big hook**: ≤ 6 words, ≤ 3 lines of ≤ 11 characters; the hook beat needs `meter` (and `side`, or half the HUD is empty).
+The small card text is 1.5 % of the screen height, too small to read on a phone; big text is 7.3 %.
 Meter ideas: BRAIN BLOOD %, HIS OXYGEN %, BLOOD LOST mL, BODY TEMP °C (write "C"), BRAIN CELLS LOST M, AIRWAY OPEN %,
 MIN SINCE STING. `good: "low"` when less is better.
 
@@ -70,8 +97,8 @@ part the caption names. Labels live in y 120–400, ≤ 3 words. The Scene draws
 
 ## Rules (check.mjs enforces the starred ones)
 
-1. ★ First beat `hook`, ends with "?" ; last beat `poll`.
-2. ★ Captions ≤ 2 lines (38 chars/line; hook 34; rule 17 chars at 2× size); summary ≤ 3 lines. A manual `\n` starts a
+1. ★ First beat `hook`. Small text: it ends with "?" and the last beat is `poll`. Big text: the question may be open without a "?", and there is no poll.
+2. ★ Captions ≤ 2 lines (38 chars/line; hook 34, or the big hook limits above; rule 17 chars at 2× size); summary ≤ 3 lines. A manual `\n` starts a
    new line, so a long first sentence + `\n` can make 3 lines — drop the `\n` and let it wrap.
 3. Captions 4–12 words, one idea, present tense, ALL CAPS is automatic.
 4. ★ Color tags balanced; 1–3 colored keywords per caption. Fixed meaning: r danger/wrong · g right action · y number/key fact · p organ · c oxygen/cold · o heat.
@@ -80,7 +107,7 @@ part the caption names. Labels live in y 120–400, ≤ 3 words. The Scene draws
 7. Include `fail` → `rewind` → right steps → `compare` → `rule` (check warns if missing).
 8. Numbers in digits, with units, and true. Every number traceable to `post.sources` (★ ≥ 2 sources).
 9. Add the "ILLUSTRATION" tag; add "TIME SPED UP" when the clock runs faster than real time.
-10. ★ Total ≤ 75 s; aim for 60–72 s (over 60 s helps watch time and creator-program eligibility).
+10. ★ Total ≤ 75 s (or `target`); aim for 60–72 s (over 60 s helps watch time and creator-program eligibility).
 11. Say when to call emergency services; never a dose, never "you don't need a doctor".
 12. Write your own captions; never copy a reference video's lines.
 13. ★ HUD side `text` + `status` ≤ 13 characters together (else they overlap): "FROST"+"RISING", not "FROSTBITE"+"RISING".

@@ -2,7 +2,7 @@
 name: pixel-sim-short
 description: Turn a health, first-aid, disaster-survival, body or "how it works" topic into a finished vertical pixel-art simulation short (TikTok / Reels / Shorts, 1080x1920 MP4 + cover + post text) in the no-voice "game HUD + x-ray lens + wrong way → rewind → right way" style of viral pixel medical channels — locally and free (Remotion, generated chiptune/SFX, no paid APIs, no AI video). Use when the user asks for a pixel-art / 8-bit / retro science or first-aid video, "a video like the.night.clinic or 8bit science", "why X? first-aid or survival short" (earthquake, flood, fire, rip current...), or gives a list of topics to turn into such videos.
 metadata:
-  version: "1.1.0"
+  version: "1.5.0"
   author: mohamed-stifi
 ---
 
@@ -15,7 +15,9 @@ One video per topic. Follow the steps **in order, once**. A batch of topics = re
 
 ## Hard limits
 
-- Ask the user nothing unless there is no topic at all. Decide audience/emergency number yourself
+- When the `content-studio` skill runs the video, its plan, gates and roles replace steps 3 and the questions below; `render.sh` and `hook.sh` stop until
+  `../content/gate.mjs` says the needed gates are approved.
+- Otherwise ask the user nothing unless there is no topic at all. Decide audience/emergency number yourself
   (default English, "911"; Morocco audience → "15" or "141", Europe → "112") and state the choice in the reply.
 - Facts: every number and instruction must come from ≥ 2 trusted sources (Red Cross / AHA / ERC / NHS / Mayo Clinic /
   WHO / CDC / peer-reviewed). If sources disagree, use the safer instruction. Never give a drug dose or a diagnosis.
@@ -44,6 +46,11 @@ bash SKILL/scripts/new_episode.sh STUDIO SLUG
 
 ## Step 3 — Plan (no code)
 
+**Value gate first.** Answer in one sentence: "What will the viewer tell a friend?" A general answer ("fireworks are dangerous")
+means the idea is rejected: find the hidden reason, a name, a number or a surprise. Good: "A firework can look dead and still be
+burning inside." Put the sentence in `episode.json` as `"value"`.
+No two opened sources for the mechanism = no such scene. Never invent one because it draws well.
+
 Read `references/script-guide.md`. Write `STUDIO/src/episodes/SLUG/plan.md` (≤ 20 lines):
 hook · the wrong reflex · the mechanism inside the body · the meter (label + unit + direction) · right steps ·
 rule card · summary · poll · place + cast · sources (with URLs or citations). Topic ideas: `references/topics.md`.
@@ -55,13 +62,23 @@ sfx). Then:
 ```bash
 cd STUDIO && node scripts/check.mjs SLUG
 ```
-Stop condition: `CHECK OK`, total 60–72 s. Treat warnings as advice; fix the ones about missing beats.
+Stop condition: `CHECK OK`, total 60–72 s, or inside `"target": [min, max]` if the user wants another length (e.g. `[25, 35]`). Treat warnings as advice; fix the ones about missing beats.
 
 ## Step 5 — Visuals = `Scene.tsx`
 
 Read `references/visual-guide.md` and `references/kit-api.md`. Write `STUDIO/src/episodes/SLUG/Scene.tsx`:
 one backdrop, 2–3 `Person`s, props, and a `Lens` on the organ for each mechanism beat. Drive every change from
 `useBeat()` (`after`, `since`, `ramp`), never from raw frames. Then `npx tsc --noEmit` must print nothing.
+
+## Step 5a — Hook gate (before the other beats)
+
+Build the first 3 s of the Scene first, then:
+```bash
+cd STUDIO && bash scripts/hook.sh SLUG      # out/SLUG/hook.mp4 (full size) + hook-strip.png + PASS/FAIL list
+```
+Stop condition: `HOOK GATE: measured checks pass`, and you answered the three `LOOK` lines by opening `hook-strip.png`.
+If the user wants a choice, build 3 different hooks for the same idea (one episode folder each) and let them pick; only one is posted.
+At most 2 tries; then change the hook idea, not the details. If the user wants to approve steps, send `hook.mp4` and stop here.
 
 ## Step 5b — Voice (only if `"voice": {"enabled": true}`)
 
@@ -87,6 +104,23 @@ caption (lens top ≥ y 125), nothing important below y≈400 (TikTok UI), compa
 cd STUDIO && bash scripts/render.sh SLUG
 ```
 ≈ 40 s per minute of video on a laptop (renders at 270×480, upscales ×4). Output: `out/SLUG/SLUG.mp4`, `cover.png`, `post.txt`.
+Stop condition: `QC: PASS` (length, size, loudness −14 LUFS ± 2, true peak, frame 0 not black). Render one episode at a time: two share a build cache.
+Then open `out/SLUG/phone.png` (one frame per beat at 360 px wide, real phone size): every text must be readable without zoom,
+and no text may cover a face or the action. Fix by cutting words, never by shrinking the text.
+`bash scripts/ui-check.sh SLUG` shows about where TikTok's buttons and caption sit: keep the main object out of them (y < 388, x < 238).
+The post text comes from `STUDIO/templates/post.txt`; put the page's fixed hashtags, emergency numbers and disclaimer there.
+
+## Changing a finished video (do not render everything again)
+
+When the user asks for a change to a frame, a scene or some seconds: edit only the code of that beat, then draw only that part.
+```bash
+cd STUDIO && bash scripts/render.sh SLUG --beat hook,see      # or --from 1.5 --to 3 (seconds)
+bash scripts/hook.sh SLUG --cached                            # only if the first 3 s changed; draws nothing
+```
+The other frames come from `out/SLUG/cache` (saved by the last full render). One frame out of 10 outside the part is drawn and compared,
+so a change that leaks into another scene stops with `PART: …` and the old video stays. Then add the beats it names, or render in full.
+Render in full when: a beat gets longer or shorter, or shared code changed (kit, art used by many scenes). Sound is made again only if it changed.
+Look at the changed part only, and tell the user which seconds changed.
 
 ## Reply
 

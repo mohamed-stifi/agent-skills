@@ -1,5 +1,35 @@
 # Changelog — pixel-sim-short
 
+## 1.5.0 — 2026-12-28
+- `hook.sh` and `render.sh` ask `../content/gate.mjs` (made by the `content-studio` skill) before drawing. Without that file they work as before.
+- `check` no longer asks for a "WHY ...?" hook with big text: a statement can leave the question open.
+
+## 1.4.0 — 2026-12-28
+- Change a part without drawing the whole video: `render.sh SLUG --beat id,id` or `--from s --to s`. Frames and sound of the last render are kept
+  in `out/SLUG/cache` (about 11 MB for 23 s). Frames outside the part are spot-checked; a change that leaks elsewhere is refused and the video is not touched.
+- `hook.sh SLUG --cached` cuts the hook from the last render in about 1 s.
+
+## 1.3.0 — 2026-12-28
+From the review of a finished episode: a strong hook, then small thin captions and orders without a reason to stay.
+- `"textStyle": "big"`: captions x2 (letters 56 px, strokes 8 px) with a black outline, whole from their first frame; the rule card no longer
+  darkens the picture; the HUD is one number and one word (`hudText` can hide the number). Default for new episodes, older ones do not change.
+- Value gate: `"value"` (what the viewer will tell a friend) and one request, `post.ask`, are required with big text.
+- `scripts/phone.sh`: one frame per beat at 360 px wide, made after every render. QC reports the caption size.
+- `"silent": true` on a caption beat: no text when the picture says it. `capColor` for the cap of a `Person`.
+- Limiter and a 16 kHz low-pass before AAC: ffmpeg's encoder turned a −3.3 dB explosion into +1.0 dBTP; now −2.2.
+- `"cover": seconds` picks the cover frame; `scripts/ui-check.sh` lays an estimate of the TikTok buttons over the frames.
+- Hook gate asks three more questions (open question at 2 s, picture = text, person stays visible). Guide: how to keep viewers after the hook.
+
+## 1.2.0 — 2026-12-27
+From publishing the first videos: the hook was calm, its text was tiny on a phone, and nothing checked it before the full render.
+- Hook gate `scripts/hook.sh`: only the first 3 s as a full-size MP4, a strip, and measured checks (motion in frame 0, no calm or
+  empty moment, text size, word count, HUD) plus three things to look at.
+- `"hookStyle": "big"`: outlined text at 7.3 % of the height, whole from frame 0, with the HUD on. Default for new episodes; older episodes keep the card.
+- `"target": [min, max]` seconds per episode; `"shade"` on fail beats.
+- Audio normalised to −14 LUFS; `scripts/qc.mjs` checks the final MP4 after each render.
+- `templates/post.txt`: the post text is filled from `episode.json`, a missing field stops it; `setup.sh` never overwrites your template.
+- `tests/gates.sh`: behaviour tests for check, post, hook check and QC (run in CI).
+
 ## 1.1.0 — 2026-12-26
 From a reel explaining how @8bit_sciences (150M views) videos are made with Claude, keeping only the free and light steps
 (script + shot list, Pixelorama layers, code animation, FFmpeg) and replacing the paid/heavy ones (ElevenLabs, Unreal, Blender):
