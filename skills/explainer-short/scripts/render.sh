@@ -3,6 +3,8 @@
 set -euo pipefail
 STUDIO="${1:?usage: render.sh <studio-dir> <slug>}"; SLUG="${2:?slug required}"
 cd "$STUDIO"
+GATE="${CONTENT_GATE:-../content/gate.mjs}"   # approvals of the content-studio skill; without that file nothing is asked
+if [ -f "$GATE" ]; then node "$GATE" require "$SLUG" D; fi
 node scripts/registry.mjs >/dev/null
 mkdir -p "out/$SLUG"
 npx remotion render src/index.ts "$SLUG" "out/$SLUG/$SLUG.mp4" --crf=18 --log=error
