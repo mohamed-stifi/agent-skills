@@ -31,6 +31,8 @@ const rows = [
 rows.forEach(([n, ok, d]) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${n} - ${d}`));
 console.log('LOOK  person >= 35 % of the height (yellow ruler in hook-strip.png)');
 console.log('LOOK  the person or the danger moves by itself (camera shake alone passes the measured motion check)');
-console.log('LOOK  the danger is visible and readable in frame 0');
+console.log('LOOK  the dangerous object is visible in frame 0');
+console.log('LOOK  at 2.0 s a question is still open: picture, text and HUD do not give the answer yet');
+console.log('LOOK  the picture and the text say the same idea; the person in question stays visible');
 if (rows.some((r) => !r[1])) { console.log('HOOK GATE: FAIL'); process.exit(1); }
 console.log('HOOK GATE: measured checks pass');

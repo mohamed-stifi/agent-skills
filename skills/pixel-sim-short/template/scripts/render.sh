@@ -34,12 +34,14 @@ echo "[3/3] upscale x4 + encode"
 FIRST=$(ls "$OUT/frames" | sed -n 1p); PATTERN=$(echo "$FIRST" | sed -E 's/[0-9]+\.png$//'); DIGITS=$(echo "$FIRST" | sed -E 's/.*[^0-9]([0-9]+)\.png$/\1/' | tr -d '\n' | wc -c | tr -d ' ')
 ffmpeg -loglevel error -y -framerate 30 -start_number 0 -i "$OUT/frames/${PATTERN}%0${DIGITS}d.png" -i "$OUT/audio.wav" \
   -vf "scale=1080:1920:flags=neighbor" -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p -threads "$CONC" \
-  -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k -shortest -movflags +faststart "$OUT/$SLUG.mp4"
-ffmpeg -loglevel error -y -i "$OUT/frames/$(ls "$OUT/frames" | sed -n 30p)" -vf "scale=1080:1920:flags=neighbor" "$OUT/cover.png"
+  -af loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,lowpass=f=16000,alimiter=limit=0.7:level=false -ar 48000 -c:a aac -b:a 256k -shortest -movflags +faststart "$OUT/$SLUG.mp4"
+COVER=$(node -p "Math.round((require('./src/episodes/$SLUG/episode.json').cover ?? 0.97) * 30) + 1")  # "cover": seconds, the moment before the disaster
+ffmpeg -loglevel error -y -i "$OUT/frames/$(ls "$OUT/frames" | sed -n "${COVER}p")" -vf "scale=1080:1920:flags=neighbor" "$OUT/cover.png"
 rm -rf "$OUT/frames" "$OUT/audio.wav"
 node scripts/post.mjs "$SLUG"
 ffprobe -v error -show_entries format=duration,size -of default=nw=1 "$OUT/$SLUG.mp4"
 echo "VIDEO: $PWD/$OUT/$SLUG.mp4"
 echo "COVER: $PWD/$OUT/cover.png"
 echo "POST:  $PWD/$OUT/post.txt"
+bash scripts/phone.sh "$SLUG"
 node scripts/qc.mjs "$SLUG"

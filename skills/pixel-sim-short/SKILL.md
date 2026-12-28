@@ -2,7 +2,7 @@
 name: pixel-sim-short
 description: Turn a health, first-aid, disaster-survival, body or "how it works" topic into a finished vertical pixel-art simulation short (TikTok / Reels / Shorts, 1080x1920 MP4 + cover + post text) in the no-voice "game HUD + x-ray lens + wrong way → rewind → right way" style of viral pixel medical channels — locally and free (Remotion, generated chiptune/SFX, no paid APIs, no AI video). Use when the user asks for a pixel-art / 8-bit / retro science or first-aid video, "a video like the.night.clinic or 8bit science", "why X? first-aid or survival short" (earthquake, flood, fire, rip current...), or gives a list of topics to turn into such videos.
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   author: mohamed-stifi
 ---
 
@@ -44,6 +44,11 @@ bash SKILL/scripts/new_episode.sh STUDIO SLUG
 
 ## Step 3 — Plan (no code)
 
+**Value gate first.** Answer in one sentence: "What will the viewer tell a friend?" A general answer ("fireworks are dangerous")
+means the idea is rejected: find the hidden reason, a name, a number or a surprise. Good: "A firework can look dead and still be
+burning inside." Put the sentence in `episode.json` as `"value"`.
+No two opened sources for the mechanism = no such scene. Never invent one because it draws well.
+
 Read `references/script-guide.md`. Write `STUDIO/src/episodes/SLUG/plan.md` (≤ 20 lines):
 hook · the wrong reflex · the mechanism inside the body · the meter (label + unit + direction) · right steps ·
 rule card · summary · poll · place + cast · sources (with URLs or citations). Topic ideas: `references/topics.md`.
@@ -70,6 +75,7 @@ Build the first 3 s of the Scene first, then:
 cd STUDIO && bash scripts/hook.sh SLUG      # out/SLUG/hook.mp4 (full size) + hook-strip.png + PASS/FAIL list
 ```
 Stop condition: `HOOK GATE: measured checks pass`, and you answered the three `LOOK` lines by opening `hook-strip.png`.
+If the user wants a choice, build 3 different hooks for the same idea (one episode folder each) and let them pick; only one is posted.
 At most 2 tries; then change the hook idea, not the details. If the user wants to approve steps, send `hook.mp4` and stop here.
 
 ## Step 5b — Voice (only if `"voice": {"enabled": true}`)
@@ -97,6 +103,9 @@ cd STUDIO && bash scripts/render.sh SLUG
 ```
 ≈ 40 s per minute of video on a laptop (renders at 270×480, upscales ×4). Output: `out/SLUG/SLUG.mp4`, `cover.png`, `post.txt`.
 Stop condition: `QC: PASS` (length, size, loudness −14 LUFS ± 2, true peak, frame 0 not black). Render one episode at a time: two share a build cache.
+Then open `out/SLUG/phone.png` (one frame per beat at 360 px wide, real phone size): every text must be readable without zoom,
+and no text may cover a face or the action. Fix by cutting words, never by shrinking the text.
+`bash scripts/ui-check.sh SLUG` shows about where TikTok's buttons and caption sit: keep the main object out of them (y < 388, x < 238).
 The post text comes from `STUDIO/templates/post.txt`; put the page's fixed hashtags, emergency numbers and disclaimer there.
 
 ## Reply

@@ -34,6 +34,33 @@ text_gates() {
   episode '';                                           expect pass "#a #b" "post lists the hashtags" post
                                                       expect pass "- S2" "post lists every source" post
   episode 'delete e.post.caption';                      expect fail "caption" "post refuses a missing field" post
+  BIG='e.textStyle="big"; e.beats.pop(); e.beats[1].sec=7; e.value="A firework can look dead and still burn."; e.post.ask="Send this.";'
+  episode "$BIG";                                      expect pass "CHECK OK" "check accepts big text without a poll" check
+  episode "$BIG e.beats[1].text='EIGHTEEN LETTERS12 EIGHTEEN LETTERS34'"; expect pass "CHECK OK" "check accepts 2 lines of 18 characters" check
+  episode "$BIG e.beats[1].text='ONE TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE'"; expect fail "3 lines (max 2" "check refuses a big caption of 3 lines" check
+  episode "$BIG e.beats[1].text='ABCDEFGHIJKLMNOPQRS'"; expect fail "longer than 18" "check refuses a word wider than the big caption" check
+  episode "$BIG e.beats[1].kind='rule'; e.beats[1].text='ONE TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE'"; expect fail "3 lines (max 2" "check applies the big text limit to the rule too" check
+  episode "$BIG e.value='Fire is dangerous.'";         expect fail "value gate" "check refuses a video without something to tell a friend" check
+  episode "$BIG delete e.post.ask";                    expect fail "post.ask missing" "check refuses a video without its one request" check
+  episode "$BIG hook.hudText='MINUTE 12'; hook.side={status:'WAIT NOW'}"; expect fail "too wide for the big HUD" "check refuses a HUD that overlaps" check
+  episode "$BIG hook.hudText='MINUTE 1'; hook.side={status:'WAIT NO'}"; expect fail "too wide" "check measures the HUD number and word together" check
+  episode "$BIG hook.hudText='MIN 12'; hook.side={status:'STAY BACK'}"; expect pass "CHECK OK" "check accepts a HUD that exactly fills the row" check
+  episode "$BIG hook.hudText='MIN 12'; hook.side={status:'STAY BACK'}; e.beats[1].side={status:'TOO CLOSE!'}; e.beats[1].hudText='MIN 13'"; expect fail "too wide" "check looks at the HUD of every beat" check
+  episode "$BIG hook.hudText='MIN 123'; hook.side={status:'WAIT NOW'}"; expect fail "too wide" "check refuses a HUD one letter too wide" check
+  episode "$BIG e.value='A dud can burn late.'";       expect fail "value gate" "check refuses a value of 5 words" check
+  episode "$BIG e.value='A dud can still burn you.'";  expect pass "CHECK OK" "check accepts a value of 6 words" check
+  BIGPOLL='e.textStyle="big"; e.value="A firework can look dead and still burn."; e.post.ask="Send this.";'
+  episode "$BIGPOLL";                                  expect pass "a poll is a second request" "check warns about a poll next to the one request" check
+  episode "$BIGPOLL e.beats[2].text='WHICH ONE WOULD YOU REALLY PICK TODAY OR TOMORROW?'"; expect pass "CHECK OK" "check keeps the older text limit for a poll" check
+  nowarn() { local out; out="$(check)" && ! grep -qF -- "$1" <<<"$out" && echo "$out"; }
+  episode "$BIG";                                      expect pass "CHECK OK" "check does not ask a big text video to end on a poll" nowarn 'last beat should be'
+                                                       expect pass "CHECK OK" "check does not ask a big text video for the older beats" nowarn 'beat; the format'
+  episode "$BIG e.hud.meter.unit=' DEGREES'";          expect fail "too wide" "check counts the meter unit in the HUD width" check
+  episode "$BIG e.hud.meter.label='TEMPERATURE HERE'"; expect fail "too wide" "check counts the meter label until a status replaces it" check
+  episode "$BIG hook.side={status:'STAY BACK!'}; e.beats[1].hudText='MIN 1234'"; expect fail "too wide" "check keeps the last status on later beats" check
+  episode "$BIG e.beats[1].silent=true; delete e.beats[1].text"; expect pass "CHECK OK" "check accepts a caption beat that is silent on purpose" check
+  episode "$BIG delete e.beats[1].text";               expect fail "needs text" "check refuses a caption beat without text" check
+  episode "$BIG hook.silent=true; delete hook.text";   expect fail "needs text" "check refuses a hook without text even when silent" check
   l2() { post | grep -x -- "- S2"; }
   episode '';                                           expect pass "- S2" "post puts each source on its own line" l2
   episode 'e.post.sources=["S1","S2","S3"]';            expect pass "- S3" "post keeps a third source" post
@@ -68,6 +95,9 @@ final_qc() {
   movie() { ffmpeg -loglevel error -y -f lavfi -i "$1$3:r=30:d=10" -f lavfi -i "sine=f=1000:d=10" -af "volume=$2dB" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -shortest out/t/t.mp4; }
   episode ''; touch out/t/cover.png out/t/post.txt
   movie "testsrc2=s=" 7 1080x1920;                         expect pass "QC: PASS" "QC accepts a correct video" qc
+                                                       expect pass "NOTE  captions are small" "QC tells about small captions without refusing an older video" qc
+  episode 'e.textStyle="big"';                        expect pass "letters 56 px, strokes 8 px" "QC reports the size of big captions" qc
+  sed -i.bak 's/scale: 2/scale: 1/' src/kit/textsize.js; expect fail "FAIL  caption size" "QC refuses big text that was made small" qc; mv src/kit/textsize.js.bak src/kit/textsize.js; episode ''
   rm out/t/cover.png;                                 expect fail "FAIL  cover" "QC refuses a missing cover" qc; touch out/t/cover.png
   episode 'e.target=[12,20]';                         expect fail "FAIL  duration" "QC refuses a video shorter than its target" qc
   episode 'e.target=[5,9]';                           expect fail "FAIL  duration" "QC refuses a video longer than its target" qc

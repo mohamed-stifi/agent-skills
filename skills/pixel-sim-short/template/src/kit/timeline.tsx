@@ -15,6 +15,8 @@ export type Beat = {
   meter?: number; // HUD left value (animates from the previous value)
   meterTone?: Tone;
   side?: Side; // HUD right block
+  silent?: boolean; // caption beat on purpose without text: the picture speaks
+  hudText?: string; // shown instead of the number, e.g. "??" or "MIN 5" (textStyle big)
   shade?: number; // fail beat: strength of the dither darkening, 0..1 (default 1, 0 = off)
   flat?: boolean; // ECG line goes flat
   badge?: string; // small top-left badge / shot timer, e.g. "▶▶ 9 HOURS LATER"
@@ -32,6 +34,9 @@ export type Episode = {
   handle: string;
   voice?: {enabled: boolean; name?: string; speed?: number}; // optional local TTS (scripts/voice.sh)
   hookStyle?: 'card' | 'big'; // big = phone-size hook text + HUD from frame 0 (needs `meter` on the hook beat)
+  textStyle?: 'small' | 'big'; // big = captions x2 with an outline, whole at once, and a HUD with one number and one word
+  cover?: number; // seconds of the frame used as cover (default about 1 s)
+  value?: string; // what the viewer will tell a friend (value gate, required with textStyle big)
   target?: [number, number]; // wanted total seconds, read by scripts/check.mjs and qc.mjs
   music?: 'tense' | 'chip' | 'none';
   musicVol?: number;
