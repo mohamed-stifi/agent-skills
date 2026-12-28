@@ -1,5 +1,7 @@
 # Every video skill: shorts from ideas, product promo films, demos and tutorials of a repo.
+content-studio
 explainer-short
+pixel-sim-short
 video-style-extractor
 demo-video
 product-promo-video

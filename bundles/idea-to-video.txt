@@ -1,3 +1,5 @@
 # Idea -> vertical explainer video. Learn a style from examples, then produce videos in it.
+content-studio
 explainer-short
+pixel-sim-short
 video-style-extractor

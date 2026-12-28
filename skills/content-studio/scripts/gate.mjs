@@ -1,0 +1,114 @@
+#!/usr/bin/env node
+// Gates of one video: who approved what, and for which version of the plan. Lives in <project>/content/gate.mjs.
+// node content/gate.mjs new SLUG
+// node content/gate.mjs status SLUG
+// node content/gate.mjs record SLUG critic|viewer-hook|viewer-frames ready|fix   (after the agent's report is saved)
+// node content/gate.mjs approve SLUG A|B|C|D "the user's own words" [--small]      (--small: a change the user asked for)
+// node content/gate.mjs require SLUG A|B|C|D                                       (render scripts call this; exit 1 = stop)
+// node content/gate.mjs round SLUG STAGE                                           (counts correction rounds; exit 1 after 2)
+// node content/gate.mjs adopt SLUG "why"                                           (a video made before the gates)
+import fs from 'node:fs';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const GATES = {A: 'topic and facts', B: 'scenes', C: 'hook', D: 'frames'};
+const REVIEW = {B: 'critic', C: 'viewer-hook', D: 'viewer-frames'};   // the report each gate needs
+const REPORT = {critic: 'review.md', 'viewer-hook': 'viewer-hook.md', 'viewer-frames': 'viewer-frames.md'};
+const MAX_ROUNDS = 2;
+const stop = (m) => { console.error(`GATE: ${m}`); process.exit(1); };
+
+const [cmd, rawSlug, arg, ...rest] = process.argv.slice(2);
+if (!cmd || !/^[a-z0-9][a-z0-9-]*$/.test(rawSlug ?? '')) stop('usage: gate.mjs new|status|record|approve|require|round|adopt SLUG ...');
+// three hooks of one video are drawn as SLUG-hook-a, -b, -c: they share the gates of SLUG
+const slug = rawSlug.replace(/-hook-[a-z]$/, '');
+const dir = path.join(ROOT, slug), file = (f) => path.join(dir, f);
+const has = (f) => fs.existsSync(file(f));
+const hash = (f) => (has(f) ? createHash('sha256').update(fs.readFileSync(file(f))).digest('hex').slice(0, 12) : null);
+const load = () => (has('gates.json') ? JSON.parse(fs.readFileSync(file('gates.json'), 'utf8')) : stop(`"${slug}" has no gates yet. Start it with: node content/gate.mjs new ${slug}`));
+const save = (s) => fs.writeFileSync(file('gates.json'), JSON.stringify(s, null, 2) + '\n');
+const now = () => new Date().toISOString().slice(0, 16) + 'Z';
+
+function factProblems() {
+  let f;
+  try { f = JSON.parse(fs.readFileSync(file('facts.json'), 'utf8')); } catch { return ['facts.json is missing or not valid JSON']; }
+  const out = [];
+  if ((f.value ?? '').trim().split(/\s+/).filter(Boolean).length < 6) out.push('"value": one full sentence the viewer will tell a friend');
+  if (!f.facts?.length && !f.no_facts) out.push('"facts" is empty; if this video states no fact, say why in "no_facts"');
+  for (const x of f.facts ?? []) {
+    const good = (x.sources ?? []).filter((s) => /^https?:\/\//.test(s.url ?? '') && (s.quote ?? '').trim() && /^\d{4}-\d\d-\d\d$/.test(s.opened ?? ''));
+    const sites = new Set(good.map((s) => new URL(s.url).hostname.replace(/^www\./, '')));
+    if (sites.size < 2) out.push(`fact "${x.claim ?? '?'}": needs 2 opened sources from different sites (url, quote, opened date); has ${sites.size}`);
+  }
+  return out;
+}
+// why gate g does not hold right now, or null
+function problem(s, g) {
+  if (s.adopted) return null;
+  for (const k of Object.keys(GATES)) {
+    const a = s.gates[k];
+    if (!a) return `gate ${k} (${GATES[k]}) is not approved`;
+    if (k === 'A' && a.facts !== hash('facts.json')) return 'facts.json changed after gate A was approved';
+    if (k === 'B' && a.plan !== hash('plan.md')) return 'plan.md changed after gate B was approved';
+    if (k === g) return null;
+  }
+}
+
+if (cmd === 'new') {
+  if (has('gates.json')) stop(`"${slug}" already exists`);
+  fs.mkdirSync(dir, {recursive: true});
+  for (const f of ['facts.json', 'plan.md']) {
+    const t = path.join(ROOT, 'templates', f);
+    if (!has(f) && fs.existsSync(t)) fs.copyFileSync(t, file(f));
+  }
+  save({slug, created: now(), gates: {}, reviews: {}, rounds: {}});
+  console.log(`created content/${slug}/`);
+} else if (cmd === 'adopt') {
+  if (!arg?.trim()) stop('adopt needs a reason');
+  if (has('gates.json')) stop(`"${slug}" already has gates; adopt is only for a video made before them`);
+  fs.mkdirSync(dir, {recursive: true});
+  save({slug, created: now(), adopted: arg, gates: {}, reviews: {}, rounds: {}});
+  console.log(`adopted ${slug}: made before the gates`);
+} else if (cmd === 'record') {
+  const s = load(), verdict = rest[0];
+  if (!REPORT[arg] || !['ready', 'fix'].includes(verdict)) stop('usage: record SLUG critic|viewer-hook|viewer-frames ready|fix');
+  if (!has(REPORT[arg])) stop(`save the report in content/${slug}/${REPORT[arg]} first`);
+  s.reviews[arg] = {verdict, plan: hash('plan.md'), report: hash(REPORT[arg]), at: now()};
+  save(s); console.log(`${arg}: ${verdict}`);
+} else if (cmd === 'approve') {
+  const s = load(), small = rest.includes('--small'), words = rest.find((r) => r !== '--small');
+  if (!GATES[arg]) stop('gate must be A, B, C or D');
+  if (!words?.trim()) stop('write the user\'s own words. No clear yes from the user = no approval');
+  const keys = Object.keys(GATES), before = keys[keys.indexOf(arg) - 1];
+  if (before) { const p = problem(s, before); if (p) stop(p); }
+  if (small && !s.gates[arg]) stop('--small is only for a change to something already approved');
+  if (arg === 'A') { const p = factProblems(); if (p.length) stop('facts are not ready:\n  - ' + p.join('\n  - ')); }
+  if (arg === 'B' && !has('plan.md')) stop('plan.md is missing');
+  const need = REVIEW[arg], r = s.reviews[need];
+  if (need && !small) {
+    if (!r) stop(`gate ${arg} needs a report from the ${need.split('-')[0]} first (content/${slug}/${REPORT[need]})`);
+    if (r.plan !== hash('plan.md')) stop(`the ${need.split('-')[0]} looked at an older plan.md; run it again`);
+  }
+  if (!small) for (const k of keys.slice(keys.indexOf(arg) + 1)) delete s.gates[k];
+  s.gates[arg] = {words, at: now(), ...(small && {small: true}), ...(arg === 'A' && {facts: hash('facts.json')}), ...(arg === 'B' && {plan: hash('plan.md')})};
+  save(s); console.log(`gate ${arg} (${GATES[arg]}): approved${need && r?.verdict === 'fix' ? `, although the last ${need} verdict was "fix"` : ''}`);
+} else if (cmd === 'require') {
+  if (!GATES[arg]) stop('gate must be A, B, C or D');
+  const p = problem(load(), arg);
+  if (p) stop(`${p}. Show the user, wait for a clear yes, then: node content/gate.mjs approve ${slug} ...`);
+  console.log(`gates up to ${arg}: ok`);
+} else if (cmd === 'round') {
+  if (!arg) stop('usage: round SLUG STAGE');
+  const s = load();
+  const n = (s.rounds[arg] ?? 0) + 1;
+  if (n > MAX_ROUNDS) stop(`${arg}: ${MAX_ROUNDS} correction rounds are used. Stop, show the user the best try and ask`);
+  s.rounds[arg] = n; save(s); console.log(`${arg}: correction round ${n} of ${MAX_ROUNDS}`);
+} else if (cmd === 'status') {
+  const s = load();
+  if (s.adopted) console.log(`${slug}: adopted (${s.adopted})`);
+  else for (const [k, name] of Object.entries(GATES)) {
+    const p = problem(s, k), a = s.gates[k];
+    console.log(`${k} ${name}: ${a ? (p ? `STALE, ${p}` : `approved ${a.at} "${a.words}"`) : 'waiting'}`);
+  }
+} else stop(`unknown command "${cmd}"`);

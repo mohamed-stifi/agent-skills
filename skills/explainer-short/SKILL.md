@@ -2,7 +2,7 @@
 name: explainer-short
 description: Turn an idea or topic into a finished vertical explainer video (YouTube Shorts / Reels / TikTok, 1080x1920 MP4 + subtitles + cover) in the dark-canvas, hand-lettered, one-continuous-diagram tech-explainer style (like KodeKloud Shorts) — locally and free (Remotion + Kokoro TTS, no paid APIs, no video models, no face). Use whenever the user asks to make/generate/create a short, reel, explainer video, or "video about <topic>", wants to explain a technical concept (how X works, X vs Y, system design, interview question) as a video, or says "idea to video".
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   author: mohamed-stifi
 ---
 

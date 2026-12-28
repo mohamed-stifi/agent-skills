@@ -1,0 +1,15 @@
+{
+  "topic": "",
+  "value": "",
+  "facts": [
+    {
+      "claim": "",
+      "sources": [
+        {"url": "", "quote": "", "opened": "YYYY-MM-DD"},
+        {"url": "", "quote": "", "opened": "YYYY-MM-DD"}
+      ]
+    }
+  ],
+  "disagreements": [],
+  "left_out": []
+}

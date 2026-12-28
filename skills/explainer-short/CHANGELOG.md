@@ -1,5 +1,8 @@
 # Changelog — explainer-short
 
+## 1.1.1 — 2026-12-28
+- `render.sh` asks `../content/gate.mjs` (made by the `content-studio` skill) before drawing. Without that file it works as before.
+
 ## 1.1.0 — 2026-11-12
 Fixes from 3 test runs (see `TESTS.md`):
 - `check.sh` runs a cue linter first (`cues.mjs`): wrong cue words fail in ~1 s with the list of valid words.
