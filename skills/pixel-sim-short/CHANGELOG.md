@@ -1,5 +1,9 @@
 # Changelog — pixel-sim-short
 
+## 1.5.0 — 2026-12-28
+- `hook.sh` and `render.sh` ask `../content/gate.mjs` (made by the `content-studio` skill) before drawing. Without that file they work as before.
+- `check` no longer asks for a "WHY ...?" hook with big text: a statement can leave the question open.
+
 ## 1.4.0 — 2026-12-28
 - Change a part without drawing the whole video: `render.sh SLUG --beat id,id` or `--from s --to s`. Frames and sound of the last render are kept
   in `out/SLUG/cache` (about 11 MB for 23 s). Frames outside the part are spot-checked; a change that leaks elsewhere is refused and the video is not touched.

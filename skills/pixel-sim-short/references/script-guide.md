@@ -97,7 +97,7 @@ part the caption names. Labels live in y 120–400, ≤ 3 words. The Scene draws
 
 ## Rules (check.mjs enforces the starred ones)
 
-1. ★ First beat `hook`, ends with "?" ; last beat `poll`.
+1. ★ First beat `hook`. Small text: it ends with "?" and the last beat is `poll`. Big text: the question may be open without a "?", and there is no poll.
 2. ★ Captions ≤ 2 lines (38 chars/line; hook 34, or the big hook limits above; rule 17 chars at 2× size); summary ≤ 3 lines. A manual `\n` starts a
    new line, so a long first sentence + `\n` can make 3 lines — drop the `\n` and let it wrap.
 3. Captions 4–12 words, one idea, present tense, ALL CAPS is automatic.

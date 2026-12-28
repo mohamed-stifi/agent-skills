@@ -73,6 +73,15 @@ text_gates() {
   episode 'e.post.situation="Pan on fire"';             expect pass "Pan on fire #a #b" "post fills a custom template without repeating its hashtags" post
   episode '';                                           expect fail "situation" "post names the missing custom field" post
   echo '{{hashtags}} #b' > templates/post.txt; episode ''
+  episode 'e.textStyle="big";e.value="one two three four five six";e.post.ask="Send it";e.beats.at(-1).kind="caption";delete e.beats.at(-1).options;e.beats.at(-1).text="BYE";hook.text="IT IS DEAD"'
+  quiet() { ! check | grep -q 'WHY'; };                 expect pass "" "check lets a big hook leave the question open without a question mark" quiet
+  mkdir -p gatedir; echo 'console.error("GATE: asked "+process.argv.slice(2).join(" ")); process.exit(1)' >gatedir/gate.mjs
+  export CONTENT_GATE=gatedir/gate.mjs
+  expect fail "asked require t B" "the hook is not drawn before the scenes are approved" bash scripts/hook.sh t
+  expect fail "asked require t C" "the sheet is not drawn before the hook is approved" bash scripts/render.sh t --sheet
+  expect fail "asked require t D" "the video is not drawn before the frames are approved" bash scripts/render.sh t
+  expect fail "asked require t D" "a part is not drawn before the frames are approved" bash scripts/render.sh t --beat a
+  unset CONTENT_GATE
   l1() { post | grep -x -- "#a #b"; };                  expect pass "#a #b" "post writes a hashtag of the template only once" l1
 }
 hook_gate() {
