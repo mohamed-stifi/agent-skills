@@ -3,6 +3,8 @@
 # usage: bash scripts/hook.sh <slug> [--cached]   (--cached: cut it from the last render, nothing is drawn)  -> out/<slug>/hook.mp4, hook-strip.png
 set -euo pipefail
 SLUG="${1:?usage: hook.sh <slug>}"; OUT="out/$SLUG"; F="$OUT/hook-frames"
+GATE="${CONTENT_GATE:-../content/gate.mjs}"   # approvals of the content-studio skill; without that file nothing is asked
+if [ -f "$GATE" ]; then node "$GATE" require "$SLUG" B; fi
 CONC="${CONCURRENCY:-$(( $(sysctl -n hw.ncpu 2>/dev/null || nproc) / 2 ))}"
 node scripts/registry.mjs >/dev/null
 rm -rf "$F"; mkdir -p "$F"

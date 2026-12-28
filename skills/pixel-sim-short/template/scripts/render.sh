@@ -6,6 +6,8 @@
 set -euo pipefail
 SLUG="${1:?usage: render.sh <slug> [--sheet | --beat id,id | --from s --to s]}"; shift
 MODE="${1:-}"
+GATE="${CONTENT_GATE:-../content/gate.mjs}"   # approvals of the content-studio skill; without that file nothing is asked
+if [ -f "$GATE" ]; then node "$GATE" require "$SLUG" "$([ "$MODE" = "--sheet" ] && echo C || echo D)"; fi
 CONC="${CONCURRENCY:-$(( $(sysctl -n hw.ncpu 2>/dev/null || nproc) / 2 ))}"  # half the cores: keeps laptops cool
 node scripts/registry.mjs >/dev/null
 node scripts/check.mjs "$SLUG"
