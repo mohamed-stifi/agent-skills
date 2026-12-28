@@ -58,6 +58,9 @@ text_gates() {
   episode "$BIG e.hud.meter.unit=' DEGREES'";          expect fail "too wide" "check counts the meter unit in the HUD width" check
   episode "$BIG e.hud.meter.label='TEMPERATURE HERE'"; expect fail "too wide" "check counts the meter label until a status replaces it" check
   episode "$BIG hook.side={status:'STAY BACK!'}; e.beats[1].hudText='MIN 1234'"; expect fail "too wide" "check keeps the last status on later beats" check
+  episode "$BIG e.beats[1].silent=true; delete e.beats[1].text"; expect pass "CHECK OK" "check accepts a caption beat that is silent on purpose" check
+  episode "$BIG delete e.beats[1].text";               expect fail "needs text" "check refuses a caption beat without text" check
+  episode "$BIG hook.silent=true; delete hook.text";   expect fail "needs text" "check refuses a hook without text even when silent" check
   l2() { post | grep -x -- "- S2"; }
   episode '';                                           expect pass "- S2" "post puts each source on its own line" l2
   episode 'e.post.sources=["S1","S2","S3"]';            expect pass "- S3" "post keeps a third source" post

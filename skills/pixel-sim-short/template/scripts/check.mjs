@@ -44,7 +44,7 @@ beats.forEach((b, i) => {
   ids.add(b.id);
   const kind = b.kind ?? 'caption';
   if (!KINDS.includes(kind)) E(`${where}: unknown kind "${kind}"`);
-  if (['hook', 'caption', 'fail', 'rule', 'summary'].includes(kind) && !b.text) E(`${where}: needs text`);
+  if (['hook', 'caption', 'fail', 'rule', 'summary'].includes(kind) && !b.text && !(kind === 'caption' && b.silent)) E(`${where}: needs text (or "silent": true on a caption)`);
   if (b.text) {
     const opens = (b.text.match(/\{[rgypcow]\}/g) ?? []).length, closes = (b.text.match(/\{\/\}/g) ?? []).length;
     if (opens !== closes) E(`${where}: ${opens} color tags opened, ${closes} closed`);

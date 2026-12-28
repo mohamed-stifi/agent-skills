@@ -45,6 +45,7 @@ left in the middle = shorten or strengthen; finished without reacting = change t
   "meterTone": "r",              // optional: force the color (else auto from hud.meter.good/max)
   "side": {"bar": 0.99, "clock": [270, 268], "clockFormat": "hm", "status": "LEFT", "tone": "g"},
   "shade": 0,                    // optional, fail beat: dither darkening 0..1 (default 1); lower it when it hides the action
+  "silent": true,                // optional, caption beat without text: the picture speaks (needs "sec")
   "hudText": "??",               // optional, big text: shown instead of the number ("??", "MIN 5")
   "flat": true,                  // optional: ECG goes flat (cardiac arrest)
   "badge": "▶▶ 9 HOURS LATER",   // optional: top-left shot timer / time skip ("▶ ZOOM: FINGER", "▶▶ 30 MIN")

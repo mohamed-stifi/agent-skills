@@ -6,6 +6,8 @@ From the review of a finished episode: a strong hook, then small thin captions a
   darkens the picture; the HUD is one number and one word (`hudText` can hide the number). Default for new episodes, older ones do not change.
 - Value gate: `"value"` (what the viewer will tell a friend) and one request, `post.ask`, are required with big text.
 - `scripts/phone.sh`: one frame per beat at 360 px wide, made after every render. QC reports the caption size.
+- `"silent": true` on a caption beat: no text when the picture says it. `capColor` for the cap of a `Person`.
+- Limiter after the loudness step: an explosion with four sounds at once peaked at +2.5 dBTP and failed QC; now −1.2.
 - Hook gate asks three more questions (open question at 2 s, picture = text, person stays visible). Guide: how to keep viewers after the hook.
 
 ## 1.2.0 — 2026-12-27

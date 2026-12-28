@@ -18,7 +18,7 @@ All coordinates are virtual pixels (270 × 480). Colors: `C.r C.g C.y C.p C.c C.
 - `HIP.<pose>` = unscaled floor-to-hip height (see visual-guide). `fall(t, feetX, floorY, s?, side?)` → `{x, y, rot, pose}` for a collapse pivoting over the feet (side -1 = head ends left).
 - `mixPose(a, b, t)` blends two poses; `walkPose(phase)` walking cycle (phase = sec × 1.6, move x yourself).
 - `handF` / `handB` = **world** point the front/back hand reaches (2-bone IK) — CPR on a chest, hand on a wound, phone at the ear.
-- `hairStyle`: short long bun curly bald cap · `eyes`: open closed wide x half · `mouth`: flat open smile frown droop o ·
+- `hairStyle`: short long bun curly bald cap (`capColor`) · `eyes`: open closed wide x half · `mouth`: flat open smile frown droop o ·
   `brow`: none worried angry · `hold="phone"` draws a phone in the front hand · `pale` 0..1 grays the face.
 
 ## Body (inside lenses)

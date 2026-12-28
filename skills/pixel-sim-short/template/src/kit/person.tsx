@@ -79,7 +79,7 @@ export type PersonProps = {
   pose?: Pose | string;
   /** World-space targets for the hands (IK). Overrides the arm angles. */
   handF?: V; handB?: V;
-  skin?: string; hair?: string; hairStyle?: 'short' | 'long' | 'bun' | 'curly' | 'bald' | 'cap';
+  skin?: string; hair?: string; hairStyle?: 'short' | 'long' | 'bun' | 'curly' | 'bald' | 'cap'; capColor?: string; // cap: own colour, else the hair colour
   shirt?: string; pants?: string; shoes?: string; sleeves?: 'short' | 'long';
   eyes?: 'open' | 'closed' | 'wide' | 'x' | 'half'; mouth?: 'flat' | 'open' | 'smile' | 'frown' | 'droop' | 'o';
   brow?: 'none' | 'worried' | 'angry';
@@ -155,7 +155,7 @@ export const Person: React.FC<PersonProps> = (p) => {
   ];
   const head = (
     <g transform={`translate(${headC[0]} ${headC[1]}) rotate(${headRot})`}>
-      <Head skin={face} hair={hair} style={p.hairStyle ?? 'short'} eyes={p.eyes ?? 'open'} mouth={p.mouth ?? 'flat'} brow={p.brow ?? 'none'} sweat={p.sweat} OL={OL} />
+      <Head skin={face} hair={hair} capColor={p.capColor} style={p.hairStyle ?? 'short'} eyes={p.eyes ?? 'open'} mouth={p.mouth ?? 'flat'} brow={p.brow ?? 'none'} sweat={p.sweat} OL={OL} />
     </g>
   );
   const phone = p.hold === 'phone' ? (
@@ -181,8 +181,8 @@ export const Person: React.FC<PersonProps> = (p) => {
   );
 };
 
-const Head: React.FC<{skin: string; hair: string; style: string; eyes: string; mouth: string; brow: string; sweat?: boolean; OL: string}> = ({
-  skin, hair, style, eyes, mouth, brow, sweat, OL,
+const Head: React.FC<{skin: string; hair: string; style: string; eyes: string; mouth: string; brow: string; sweat?: boolean; OL: string; capColor?: string}> = ({
+  skin, hair, style, eyes, mouth, brow, sweat, OL, capColor,
 }) => {
   const dark = '#1a1420';
   const r = L.head;
@@ -197,7 +197,7 @@ const Head: React.FC<{skin: string; hair: string; style: string; eyes: string; m
         </>
       ) : style !== 'bald' && <circle r={r + 0.5} fill={hair} />}
       <circle cx={style === 'bald' ? 0 : 2} cy={style === 'bald' ? 0 : 2} r={style === 'bald' ? r : r - 1.5} fill={skin} />
-      {style === 'cap' && <path d={`M${-r} -2 L${-r} ${-r + 3} L${r - 2} ${-r + 1} L${r + 5} -1 Z`} fill={hair} stroke={OL} strokeWidth={1} />}
+      {style === 'cap' && <path d={`M${-r} -2 L${-r} ${-r + 3} L${r - 2} ${-r + 1} L${r + 5} -1 Z`} fill={capColor ?? hair} stroke={OL} strokeWidth={1} />}
       <rect x={r - 0.5} y={0} width={2} height={3} fill={skin} />
       <rect x={-2} y={0} width={2} height={4} fill={shade(skin, 0.8)} />
       {eyes === 'open' && <rect x={4} y={-2} width={2} height={3} fill={dark} />}

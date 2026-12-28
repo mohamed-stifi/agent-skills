@@ -15,6 +15,7 @@ export type Beat = {
   meter?: number; // HUD left value (animates from the previous value)
   meterTone?: Tone;
   side?: Side; // HUD right block
+  silent?: boolean; // caption beat on purpose without text: the picture speaks
   hudText?: string; // shown instead of the number, e.g. "??" or "MIN 5" (textStyle big)
   shade?: number; // fail beat: strength of the dither darkening, 0..1 (default 1, 0 = off)
   flat?: boolean; // ECG line goes flat
