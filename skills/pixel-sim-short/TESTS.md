@@ -46,3 +46,14 @@ Run each in a **fresh agent session** (no prior context). Pass = every box below
 | big text | ✅ 5 beats (9.8 s) rendered over fire, smoke and night sky, QC PASS | read at 360 px wide in `phone.png` by the author; letters 56 px, strokes 8 px |
 | older episodes | ✅ `check` passes on two finished small-text episodes, unchanged | QC prints a NOTE about their caption size and does not fail |
 | `tests/gates.sh` | ✅ | 18 new mutations by a separate agent: 5 caught at first, 13 survived; 11 real gaps, a test added for each; 2 harmless |
+
+## Results — v1.4.0 (2026-12-28), a finished 22.9 s episode (687 frames, 5 workers)
+
+| Change | Result |
+|---|---|
+| full render | ✅ 26 s, picture identical to the one made by 1.3.0 (SSIM 1.000000) |
+| one scene, `--beat hook,see` | ✅ 13 s: 150 frames drawn, 67 others compared, sound kept |
+| shared colour changed, asked only for `hook` | ✅ refused in 4 s, names `see` and `end`, video file unchanged |
+| a beat made longer, asked only for `hook` | ✅ refused at once |
+| change undone with `--beat hook,see` | ✅ SSIM 1.000000 with the first video |
+| `tests/parts.mjs` | ✅ 28 behaviours; 27 mutations by a separate agent: 21 caught at first, 6 survived; 5 real gaps, a test added for each; 1 equivalent |
