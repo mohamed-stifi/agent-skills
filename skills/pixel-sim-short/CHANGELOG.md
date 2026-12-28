@@ -1,5 +1,13 @@
 # Changelog — pixel-sim-short
 
+## 1.3.0 — 2026-12-28
+From the review of a finished episode: a strong hook, then small thin captions and orders without a reason to stay.
+- `"textStyle": "big"`: captions x2 (letters 56 px, strokes 8 px) with a black outline, whole from their first frame; the rule card no longer
+  darkens the picture; the HUD is one number and one word (`hudText` can hide the number). Default for new episodes, older ones do not change.
+- Value gate: `"value"` (what the viewer will tell a friend) and one request, `post.ask`, are required with big text.
+- `scripts/phone.sh`: one frame per beat at 360 px wide, made after every render. QC reports the caption size.
+- Hook gate asks three more questions (open question at 2 s, picture = text, person stays visible). Guide: how to keep viewers after the hook.
+
 ## 1.2.0 — 2026-12-27
 From publishing the first videos: the hook was calm, its text was tiny on a phone, and nothing checked it before the full render.
 - Hook gate `scripts/hook.sh`: only the first 3 s as a full-size MP4, a strip, and measured checks (motion in frame 0, no calm or

@@ -38,3 +38,11 @@ Run each in a **fresh agent session** (no prior context). Pass = every box below
 | ref | ✅ `stroke-check-the-clock` rendered again in a fresh studio, unchanged episode | card hook kept, 59.9 s, QC PASS (−14.2 LUFS, peak −0.6 dBTP) |
 | starter | ✅ refused by the hook gate, as it should be | the starter scene stands still: motion and calm checks FAIL |
 | `tests/gates.sh` | ✅ | challenged with 29 mutations by a separate agent: 17 caught at first, 12 survived; a test was added for each survivor |
+
+## Results — v1.3.0 (2026-12-28)
+
+| # | Result | Notes |
+|---|---|---|
+| big text | ✅ 5 beats (9.8 s) rendered over fire, smoke and night sky, QC PASS | read at 360 px wide in `phone.png` by the author; letters 56 px, strokes 8 px |
+| older episodes | ✅ `check` passes on two finished small-text episodes, unchanged | QC prints a NOTE about their caption size and does not fail |
+| `tests/gates.sh` | ✅ | 18 new mutations by a separate agent: 5 caught at first, 13 survived; 11 real gaps, a test added for each; 2 harmless |
