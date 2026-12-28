@@ -42,4 +42,5 @@ ffprobe -v error -show_entries format=duration,size -of default=nw=1 "$OUT/$SLUG
 echo "VIDEO: $PWD/$OUT/$SLUG.mp4"
 echo "COVER: $PWD/$OUT/cover.png"
 echo "POST:  $PWD/$OUT/post.txt"
+bash scripts/phone.sh "$SLUG"
 node scripts/qc.mjs "$SLUG"

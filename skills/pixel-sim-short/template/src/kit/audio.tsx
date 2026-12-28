@@ -34,7 +34,7 @@ export const SoundTrack: React.FC<{ep: Episode; tl: Timeline; voice?: VoiceTimes
         <Audio src={staticFile(`voice/${ep.id}/${b.id}.wav`)} volume={1} />
       </Sequence>,
     );
-    if (b.text && (kind === 'caption' || kind === 'fail') && !voiced) {
+    if (b.text && (kind === 'caption' || kind === 'fail') && !voiced && ep.textStyle !== 'big') {
       const len = Math.max(1, Math.round(typeSec(b.text) * FPS));
       items.push(
         <Sequence key={`${b.id}-type`} from={b.from} durationInFrames={len} layout="none">
