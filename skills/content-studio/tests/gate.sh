@@ -142,6 +142,11 @@ rm "$T/p/content/v/shots.json"; report review.md critic; expect fail "shots.json
 upto D; sed 's/plop/splash/' "$SKILL/tests/script.json" >"$T/p/content/v/shots.json"; expect fail "shots.json changed" "a shooting script changed after its approval stops the render" gate require v D
 upto A; report review.md critic; sed 's/plop/splash/' "$SKILL/tests/script.json" >"$T/p/content/v/shots.json"; expect fail "older plan.md or shots.json" "a critic report about an older shooting script does not count" gate approve v B yes
 upto C; report viewer-frames.md viewer-frames; expect fail "report from the inspector" "the final render needs the inspector" gate approve v D yes
+upto D; echo '{}' >"$T/p/content/v/shots.json"; expect fail "shooting script is not ready" "a small change cannot break the shooting script" gate approve v B "one word" --small
+upto C; report inspector.md inspector; report viewer-frames.md viewer-frames; echo more >>"$T/p/content/v/plan.md"; gate approve v B "one word" --small >/dev/null; gate auto v "all" >/dev/null
+          expect pass "still needs: inspector" "a report about an older script does not count for everything now" gate record v viewer-frames ready
+upto B; gate auto v "all" >/dev/null; report viewer-hook.md viewer-hook; report viewer-frames.md viewer-frames fix; echo r >"$T/p/content/v/inspector.md"
+          expect pass "waits for one repair" "one fix of two reports asks for the repair" gate record v inspector ready
 # a video from before the shooting script
 upto A; rm "$T/p/content/v/shots.json"; node -e 'const f=process.argv[1],s=JSON.parse(require("fs").readFileSync(f));delete s.script;require("fs").writeFileSync(f,JSON.stringify(s))' "$T/p/content/v/gates.json"
 report review.md critic; expect pass "approved" "an older video goes on without a shooting script" gate approve v B yes
