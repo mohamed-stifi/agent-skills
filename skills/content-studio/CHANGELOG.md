@@ -1,5 +1,12 @@
 # Changelog — content-studio
 
+## 3.0.0 — 2026-12-29
+- **A shooting script** (`shots.json`) before any drawing: start, middle and end of each shot, camera, places, events with sound, text, and the state of everything across the cut.
+  `shots.mjs check` refuses holes, things that disappear, text that is too fast or covers the main thing. `animatic` plays it as boxes with real times. `film` compares the render with it.
+- New commands `script`, `study`, `learn`; new agent `content-inspector`. Gate B needs a script that passes, gate D needs the inspector and the viewer.
+- Prompts written again for any niche: examples from different subjects, no rule that only fits the page they came from.
+- Usage change: run `start.sh` again in an old project. Videos started before go on without a shooting script.
+
 ## 2.0.0 — 2026-12-29
 From measuring the session that made two videos: 38 agents. The two animators took about half of the work, because each was woken again and again
 (one grew from 34k to 508k tokens). Later critic rounds found almost nothing, the viewer said "fix" every time, and the real story mistake was found

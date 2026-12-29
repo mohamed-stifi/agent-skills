@@ -1,14 +1,13 @@
-# critique: one hard review
+# critique: one hard judgement
 
-**One agent, one pass.** Never critic, fix, critic again: the second and third reviews of the same plan cost as much as the first and found almost nothing.
+One pass. A second review of the same thing costs as much as the first and finds almost nothing.
 
-| The user gives | Agent | It gets |
+| Given | Agent | It gets |
 |---|---|---|
-| an idea, a script, a plan | `content-critic` | the plan or text, `facts.json` if there is one, the audience part of `brief.md`, `references/judging.md` |
-| a hook or a finished video | `content-viewer` | only numbered frames (`make.md`, "Frames for the viewer") |
+| idea, script, plan | `content-critic` | the text or `plan.md` + `shots.json`, `facts.json` if any, the audience part of `brief.md`, `references/judging.md` |
+| hook, film | `content-viewer`; with a `shots.json` also `content-inspector` | the viewer only numbered pictures (`node content/shots.mjs frames SLUG VIDEO`); the inspector `inspect/`, `shots.json`, `references/judging.md` |
 
-Show the user at most **5 problems**, worst first: where, what is wrong, the smallest change. Mark each **must** or **could**. Then what must not be touched, and one recommendation.
-Do not change any file. If the user says "fix it", that is `change` or `make`.
+Programs first, they are free: `shots.mjs check SLUG` for a script, `shots.mjs film SLUG VIDEO` for a film. Do not pay an agent to find what they print.
 
-**Asked again for the same text?** Do not start an agent. Compare with the last report yourself: which musts are solved, which are not.
-A new review is worth it only when the story, the hook or a fact changed.
+Show at most **5 problems**, worst first: where, what the viewer gets wrong because of it, the smallest change. **must** or **could**. Then what is strong and must stay, and one recommendation.
+Change no file. Asked again about the same version: answer from the last report, start nobody.

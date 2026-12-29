@@ -14,22 +14,23 @@ expect() {
 }
 facts() { # facts <javascript that changes f>
   node -e 'const s=(u)=>({url:u,quote:"q",opened:"2026-12-28"});const f={value:"A dud firework can still burn inside.",facts:[{claim:"wait 30 min",sources:[s("https://www.a.org/1"),s("https://b.gov/2")]}]};eval(process.argv[1]);require("fs").writeFileSync(process.argv[2],JSON.stringify(f))' "$1" "$T/p/content/v/facts.json"; }
-fresh() { rm -rf "$T/p"; bash "$SKILL/scripts/start.sh" "$T/p" >/dev/null; gate new v >/dev/null; facts ''; echo plan >"$T/p/content/v/plan.md"; }
+fresh() { rm -rf "$T/p"; bash "$SKILL/scripts/start.sh" "$T/p" >/dev/null; gate new v >/dev/null; facts ''; echo plan >"$T/p/content/v/plan.md"; cp "$SKILL/tests/script.json" "$T/p/content/v/shots.json"; }
 report() { echo "report" >"$T/p/content/v/$1"; gate record v "$2" "${3:-ready}" >/dev/null; }
 upto() { # a video approved up to gate $1
   fresh; gate approve v A yes >/dev/null; [ "$1" = A ] && return
   report review.md critic; gate approve v B yes >/dev/null; [ "$1" = B ] && return
   report viewer-hook.md viewer-hook; gate approve v C yes >/dev/null; [ "$1" = C ] && return
-  report viewer-frames.md viewer-frames; gate approve v D yes >/dev/null; }
+  report viewer-frames.md viewer-frames; report inspector.md inspector; gate approve v D yes >/dev/null; }
 
 starting() {
 rm -rf "$T/p"; expect pass "READY" "an empty folder becomes a project" bash "$SKILL/scripts/start.sh" "$T/p"
 echo mine >"$T/p/brief.md"; expect pass "brief.md kept" "starting again says the brief is kept" bash "$SKILL/scripts/start.sh" "$T/p"
 expect pass mine "starting again does not change the brief" cat "$T/p/brief.md"
 gate new v >/dev/null; expect pass '"value"' "a new video gets the facts template" cat "$T/p/content/v/facts.json"
-expect pass "## Scenes" "a new video gets the plan template" cat "$T/p/content/v/plan.md"
+expect pass "## Story card" "a new video gets the plan template" cat "$T/p/content/v/plan.md"
 expect pass "read_at,platform,video" "a new project gets an empty numbers file" cat "$T/p/content/stats.csv"
 echo mine >"$T/p/content/stats.csv"; bash "$SKILL/scripts/start.sh" "$T/p" >/dev/null; expect pass mine "starting again does not change the numbers" cat "$T/p/content/stats.csv"
+expect pass '"shots"' "a new video gets the shooting script template" cat "$T/p/content/v/shots.json"
 expect fail "already exists" "a video is not started twice" gate new v
 expect fail "facts are not ready" "the empty facts template is not approved" gate approve v A yes
 }
@@ -43,7 +44,7 @@ upto B;   expect pass "ok" "hooks are allowed after the scenes are approved" gat
           expect fail "gate C (hook) is not approved" "the final render is refused before the hook is approved" gate require v D
 upto C;   expect fail "gate D (frames) is not approved" "the final render is refused before the frames are approved" gate require v D
 upto D;   expect pass "ok" "the final render is allowed after all approvals" gate require v D
-echo more >>"$T/p/content/v/plan.md"; expect fail "plan.md changed" "a plan changed after its approval stops the render" gate require v D
+echo more >>"$T/p/content/v/plan.md"; expect fail "plan.md or shots.json changed" "a plan changed after its approval stops the render" gate require v D
           expect pass "STALE" "status shows the stale approval" gate status v
 upto D; facts 'f.facts[0].claim="wait 20 min"'; expect fail "facts.json changed" "a fact changed after its approval stops the render" gate require v D
 }
@@ -104,7 +105,7 @@ report review.md critic fix; echo better >>"$T/p/content/v/plan.md"
           expect fail "already corrected once" "a second answer to the same report goes to the user" gate fixed v critic "must 2: other line"
           expect pass "corrected after the critic: must 1: new line" "the user can approve the corrected plan, and sees what changed" gate approve v B yes
           expect pass "ok" "drawing can start without a second critic" gate require v B
-echo more >>"$T/p/content/v/plan.md"; expect fail "plan.md changed" "a change after the approval still stops the drawing" gate require v B
+echo more >>"$T/p/content/v/plan.md"; expect fail "plan.md or shots.json changed" "a change after the approval still stops the drawing" gate require v B
 }
 
 everything_now() {
@@ -115,10 +116,13 @@ gate auto v "make it all" >/dev/null; expect fail "gate C" "without a viewer the
 report viewer-hook.md viewer-hook; expect pass "ok" "a ready hook opens its gate" gate require v C
           expect fail "gate D" "a ready hook does not open the final render" gate require v D
 echo r >"$T/p/content/v/viewer-frames.md"
-          expect pass "waits for one repair" "frames to fix ask for one repair" gate record v viewer-frames fix
+          expect pass "still needs: inspector" "a viewer alone does not open the final render" gate record v viewer-frames ready
+echo r >"$T/p/content/v/inspector.md"
+          expect pass "waits for one repair" "frames to fix ask for one repair" gate record v inspector fix
           expect fail "gate D" "frames to fix do not open the final render" gate require v D
-gate round v frames >/dev/null; gate record v viewer-frames fix >/dev/null; expect pass "ok" "after the one repair the final render opens" gate require v D
+gate round v frames >/dev/null; gate record v inspector fix >/dev/null; expect pass "ok" "after the one repair the final render opens" gate require v D
 upto B; gate auto v "make it all" >/dev/null; echo r >"$T/p/content/v/viewer-frames.md"
+          echo r >"$T/p/content/v/inspector.md"; gate record v inspector ready >/dev/null
           expect fail "gate C" "frames cannot open before the hook" gate record v viewer-frames ready
 upto B; report viewer-hook.md viewer-hook; expect fail "gate C" "without everything now, a ready hook still waits for the user" gate require v C
 upto B; gate auto v "make it all" >/dev/null; report review.md critic; gate approve v B "new story" >/dev/null; report viewer-hook.md viewer-hook
@@ -127,8 +131,21 @@ upto B; gate auto v "make it all" >/dev/null; gate approve v B "one word" --smal
           expect pass "ok" "a small change keeps everything now" gate require v C
 upto B; gate auto v "make it all" >/dev/null; gate approve v A "other topic" >/dev/null; expect pass "waiting" "another topic is waiting for its scenes" gate status v
           if gate status v | grep -q "make it all"; then echo "FAIL  another topic ends everything now"; fail=1; else echo "ok    another topic ends everything now"; fi
-upto B; gate auto v "make it all" >/dev/null; report viewer-hook.md viewer-hook; gate approve v C "I like it" >/dev/null; report viewer-frames.md viewer-frames
+upto B; gate auto v "make it all" >/dev/null; report viewer-hook.md viewer-hook; gate approve v C "I like it" >/dev/null; report viewer-frames.md viewer-frames; report inspector.md inspector
           expect pass "ok" "approving the hook by hand keeps everything now for the frames" gate require v D
+}
+
+shooting_script() {
+upto A; report review.md critic; echo '{}' >"$T/p/content/v/shots.json"; report review.md critic
+          expect fail "shooting script is not ready" "scenes without a complete shooting script are refused" gate approve v B yes
+rm "$T/p/content/v/shots.json"; report review.md critic; expect fail "shots.json is missing" "scenes without a shooting script are refused" gate approve v B yes
+upto D; sed 's/plop/splash/' "$SKILL/tests/script.json" >"$T/p/content/v/shots.json"; expect fail "shots.json changed" "a shooting script changed after its approval stops the render" gate require v D
+upto A; report review.md critic; sed 's/plop/splash/' "$SKILL/tests/script.json" >"$T/p/content/v/shots.json"; expect fail "older plan.md or shots.json" "a critic report about an older shooting script does not count" gate approve v B yes
+upto C; report viewer-frames.md viewer-frames; expect fail "report from the inspector" "the final render needs the inspector" gate approve v D yes
+# a video from before the shooting script
+upto A; rm "$T/p/content/v/shots.json"; node -e 'const f=process.argv[1],s=JSON.parse(require("fs").readFileSync(f));delete s.script;require("fs").writeFileSync(f,JSON.stringify(s))' "$T/p/content/v/gates.json"
+report review.md critic; expect pass "approved" "an older video goes on without a shooting script" gate approve v B yes
+report viewer-hook.md viewer-hook; gate approve v C yes >/dev/null; report viewer-frames.md viewer-frames; expect pass "approved" "and without an inspector" gate approve v D yes
 }
 
 missed_breaks() { # added after breaking gate.mjs on purpose
@@ -147,7 +164,7 @@ fresh; echo old >"$T/p/content/gate.mjs"; bash "$SKILL/scripts/start.sh" "$T/p" 
 }
 
 # each group works in its own folder, at the same time
-all="starting rendering approving changing facts_rules rounds correcting everything_now missed_breaks"; ROOT="$T"; pids=()
+all="starting rendering approving changing facts_rules rounds correcting everything_now shooting_script missed_breaks"; ROOT="$T"; pids=()
 for g in $all; do ( trap - EXIT; T="$ROOT/$g"; mkdir "$T"; "$g"; exit $fail ) >"$ROOT/$g.log" 2>&1 & pids+=($!); done
 bad=0; i=0
 for g in $all; do wait "${pids[$i]}" || bad=1; i=$((i+1)); echo "# $g"; cat "$ROOT/$g.log"; done

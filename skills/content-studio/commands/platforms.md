@@ -8,7 +8,7 @@ Write `content/SLUG/post.md`, one block per platform, every field ready to copy.
 
 | | TikTok | Instagram Reels | YouTube Shorts | Facebook Reels |
 |---|---|---|---|---|
-| First line | the situation, then the question | same | title, about 40 characters are seen | same |
+| First line | the subject, then the question | same | title, about 40 characters are seen | same |
 | Text below | short, words people search | short, a reason to send it | full steps and sources; it is also a search page | short |
 | Cover | `cover.png`, the moment before the result | same | frame chosen in the phone app | same |
 | Settings | everyone, comments on | public | not made for kids, category, language, 2-3 topic tags, **Public** and not Private | public |
@@ -20,7 +20,7 @@ Write `content/SLUG/post.md`, one block per platform, every field ready to copy.
 
 | Platform | Published by them | So |
 |---|---|---|
-| Instagram ([ranking explained](https://about.instagram.com/blog/announcements/instagram-ranking-explained), 2023) | predicts reshares, full watches, likes and visits to the audio page. Shows less: low resolution, watermarks, muted, borders, **mostly text**, already posted. Violence is not recommended | picture before text; no blood on screen; a reason to send |
+| Instagram ([ranking explained](https://about.instagram.com/blog/announcements/instagram-ranking-explained), 2023) | predicts reshares, full watches, likes and visits to the audio page. Shows less: low resolution, watermarks, muted, borders, **mostly text**, already posted. Violence is not recommended | picture before text; nothing brutal on screen; a reason to send |
 | TikTok ([how it recommends](https://newsroom.tiktok.com/en-us/how-tiktok-recommends-videos-for-you)) | finishing a video is a strong sign; same country is a weak one; follower count is not a direct factor | shorter and finished beats longer |
 | YouTube ([Shorts views](https://support.google.com/youtube/answer/10059070)) | since 31 March 2025 a view is every start or replay. "Engaged views" are people who chose to stay | judge by "stayed to watch", not views |
 
