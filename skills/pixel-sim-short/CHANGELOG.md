@@ -1,5 +1,9 @@
 # Changelog — pixel-sim-short
 
+## 1.6.0 — 2026-12-29
+- `limit.mjs`: stills stop after 60 s and renders after 420 s, with the browser they opened. One hung still had blocked two videos for 23 minutes.
+  `STILL_LIMIT` and `RENDER_LIMIT` change the seconds.
+
 ## 1.5.0 — 2026-12-28
 - `hook.sh` and `render.sh` ask `../content/gate.mjs` (made by the `content-studio` skill) before drawing. Without that file they work as before.
 - `check` no longer asks for a "WHY ...?" hook with big text: a statement can leave the question open.
