@@ -5,7 +5,8 @@ set -euo pipefail
 PROJECT="${1:?usage: start.sh <project-dir>}"; SKILL="$(cd "$(dirname "$0")/.." && pwd)"
 command -v node >/dev/null || { echo "MISSING TOOL: node  -> brew install node"; exit 1; }
 mkdir -p "$PROJECT/content/templates"
-cp "$SKILL/scripts/gate.mjs" "$PROJECT/content/gate.mjs"
+cp "$SKILL/scripts/gate.mjs" "$SKILL/scripts/stats.mjs" "$PROJECT/content/"
+[ -f "$PROJECT/content/stats.csv" ] || cp "$SKILL/templates/stats.csv" "$PROJECT/content/stats.csv"
 cp "$SKILL/templates/facts.json" "$SKILL/templates/plan.md" "$PROJECT/content/templates/"
 if [ -f "$PROJECT/brief.md" ]; then echo "brief.md kept"; else cp "$SKILL/templates/brief.md" "$PROJECT/brief.md"; echo "brief.md created: fill it with the user's answers"; fi
 echo "READY: $(cd "$PROJECT" && pwd)"

@@ -3,9 +3,11 @@
 // node content/gate.mjs new SLUG
 // node content/gate.mjs status SLUG
 // node content/gate.mjs record SLUG critic|viewer-hook|viewer-frames ready|fix   (after the agent's report is saved)
+// node content/gate.mjs fixed SLUG critic "must 1: what changed..."               (the plan was corrected after the critic; no second critic)
+// node content/gate.mjs auto SLUG "the user's own words"                           ("make everything now": the viewer's report opens C and D)
 // node content/gate.mjs approve SLUG A|B|C|D "the user's own words" [--small]      (--small: a change the user asked for)
 // node content/gate.mjs require SLUG A|B|C|D                                       (render scripts call this; exit 1 = stop)
-// node content/gate.mjs round SLUG STAGE                                           (counts correction rounds; exit 1 after 2)
+// node content/gate.mjs round SLUG plan|hook|frames                                (counts correction rounds; exit 1 after 1)
 // node content/gate.mjs adopt SLUG "why"                                           (a video made before the gates)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,11 +18,12 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const GATES = {A: 'topic and facts', B: 'scenes', C: 'hook', D: 'frames'};
 const REVIEW = {B: 'critic', C: 'viewer-hook', D: 'viewer-frames'};   // the report each gate needs
 const REPORT = {critic: 'review.md', 'viewer-hook': 'viewer-hook.md', 'viewer-frames': 'viewer-frames.md'};
-const MAX_ROUNDS = 2;
+const MAX_ROUNDS = 1;   // a second round cost as much as the first and found almost nothing
+const STAGE = {C: 'hook', D: 'frames'};
 const stop = (m) => { console.error(`GATE: ${m}`); process.exit(1); };
 
 const [cmd, rawSlug, arg, ...rest] = process.argv.slice(2);
-if (!cmd || !/^[a-z0-9][a-z0-9-]*$/.test(rawSlug ?? '')) stop('usage: gate.mjs new|status|record|approve|require|round|adopt SLUG ...');
+if (!cmd || !/^[a-z0-9][a-z0-9-]*$/.test(rawSlug ?? '')) stop('usage: gate.mjs new|status|record|fixed|auto|approve|require|round|adopt SLUG ...');
 // three hooks of one video are drawn as SLUG-hook-a, -b, -c: they share the gates of SLUG
 const slug = rawSlug.replace(/-hook-[a-z]$/, '');
 const dir = path.join(ROOT, slug), file = (f) => path.join(dir, f);
@@ -75,7 +78,33 @@ if (cmd === 'new') {
   if (!REPORT[arg] || !['ready', 'fix'].includes(verdict)) stop('usage: record SLUG critic|viewer-hook|viewer-frames ready|fix');
   if (!has(REPORT[arg])) stop(`save the report in content/${slug}/${REPORT[arg]} first`);
   s.reviews[arg] = {verdict, plan: hash('plan.md'), report: hash(REPORT[arg]), at: now()};
-  save(s); console.log(`${arg}: ${verdict}`);
+  const g = Object.keys(STAGE).find((k) => REVIEW[k] === arg);
+  let opened = '';
+  if (g && s.auto) {   // the user said "make everything now"
+    if (verdict === 'fix' && !s.rounds[STAGE[g]]) opened = `. Gate ${g} waits for one repair: round ${slug} ${STAGE[g]}`;
+    else {
+      const p = problem(s, Object.keys(GATES)[Object.keys(GATES).indexOf(g) - 1]);
+      if (p) stop(p);
+      s.gates[g] = {words: s.auto.words, at: now(), auto: true};
+      opened = `. Gate ${g} (${GATES[g]}): opened by the user's "make everything now"`;
+    }
+  }
+  save(s); console.log(`${arg}: ${verdict}${opened}`);
+} else if (cmd === 'fixed') {
+  const s = load(), r = s.reviews.critic, how = rest[0];
+  if (arg !== 'critic') stop('only the critic\'s report can be answered with "fixed"');
+  if (!r) stop('there is no critic report to answer');
+  if (!how?.trim()) stop('write what changed for each must');
+  if (r.fixed) stop('the plan was already corrected once after this report. Show the user what is still open and ask');
+  s.reviews.critic = {...r, plan: hash('plan.md'), fixed: how, at: now()};
+  save(s); console.log('critic: corrected, not read again by the critic. Tell the user that');
+} else if (cmd === 'auto') {
+  const s = load();
+  if (!arg?.trim()) stop('write the user\'s own words. No clear yes from the user = no approval');
+  const p = problem(s, 'B');
+  if (p) stop(p);
+  s.auto = {words: arg, at: now()};
+  save(s); console.log('the viewer\'s report now opens gates C and D');
 } else if (cmd === 'approve') {
   const s = load(), small = rest.includes('--small'), words = rest.find((r) => r !== '--small');
   if (!GATES[arg]) stop('gate must be A, B, C or D');
@@ -91,24 +120,28 @@ if (cmd === 'new') {
     if (r.plan !== hash('plan.md')) stop(`the ${need.split('-')[0]} looked at an older plan.md; run it again`);
   }
   if (!small) for (const k of keys.slice(keys.indexOf(arg) + 1)) delete s.gates[k];
+  if (!small && 'AB'.includes(arg)) delete s.auto;   // a new story needs a new yes
   s.gates[arg] = {words, at: now(), ...(small && {small: true}), ...(arg === 'A' && {facts: hash('facts.json')}), ...(arg === 'B' && {plan: hash('plan.md')})};
-  save(s); console.log(`gate ${arg} (${GATES[arg]}): approved${need && r?.verdict === 'fix' ? `, although the last ${need} verdict was "fix"` : ''}`);
+  save(s); console.log(`gate ${arg} (${GATES[arg]}): approved${r?.fixed ? `, corrected after the critic: ${r.fixed}` : need && r?.verdict === 'fix' ? `, although the last ${need} verdict was "fix"` : ''}`);
 } else if (cmd === 'require') {
   if (!GATES[arg]) stop('gate must be A, B, C or D');
   const p = problem(load(), arg);
   if (p) stop(`${p}. Show the user, wait for a clear yes, then: node content/gate.mjs approve ${slug} ...`);
   console.log(`gates up to ${arg}: ok`);
 } else if (cmd === 'round') {
-  if (!arg) stop('usage: round SLUG STAGE');
+  if (!['plan', 'hook', 'frames'].includes(arg)) stop('usage: round SLUG plan|hook|frames');
   const s = load();
   const n = (s.rounds[arg] ?? 0) + 1;
-  if (n > MAX_ROUNDS) stop(`${arg}: ${MAX_ROUNDS} correction rounds are used. Stop, show the user the best try and ask`);
+  if (n > MAX_ROUNDS) stop(`${arg}: the ${MAX_ROUNDS} correction round is used. Stop, show the user the best try and ask`);
   s.rounds[arg] = n; save(s); console.log(`${arg}: correction round ${n} of ${MAX_ROUNDS}`);
 } else if (cmd === 'status') {
   const s = load();
   if (s.adopted) console.log(`${slug}: adopted (${s.adopted})`);
-  else for (const [k, name] of Object.entries(GATES)) {
-    const p = problem(s, k), a = s.gates[k];
-    console.log(`${k} ${name}: ${a ? (p ? `STALE, ${p}` : `approved ${a.at} "${a.words}"`) : 'waiting'}`);
+  else {
+    if (s.auto) console.log(`make everything now: "${s.auto.words}"`);
+    for (const [k, name] of Object.entries(GATES)) {
+      const p = problem(s, k), a = s.gates[k];
+      console.log(`${k} ${name}: ${a ? (p ? `STALE, ${p}` : `approved ${a.at} "${a.words}"`) : 'waiting'}`);
+    }
   }
 } else stop(`unknown command "${cmd}"`);

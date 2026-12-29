@@ -5,7 +5,7 @@ Read only. The user logs in with their own hands; never ask for a password in ch
 ## Method
 1. Open your **own** tabs in the logged-in browser profile. A tab the user logged in on belongs to them and refuses navigation.
 2. One page per call. Wait 3-6 s, then read `document.body.innerText`; several clicks in one call hit the 15 s limit.
-3. Write the reading time, and hours since posting, next to every number. Compare videos at the same age only.
+3. One row per video and platform in `content/stats.csv`, with the reading time and the posting time (24 h clock, the page owner's time zone). Not seen = empty. Then `node content/stats.mjs check`.
 4. Close your tabs.
 
 ## TikTok
@@ -29,9 +29,7 @@ Some fields say "being processed" for more than a day.
 - `web.facebook.com/professional_dashboard/content/content_library/`: list with views, viewers, interactions, average watch, 3 s views.
 - Details: the row's `a[href*="content/insights"]`. Labels are in the account's language.
 
-## What to conclude
-- Main number: of the people still there at second 1, how many reach second 3.
-- Left in the first 3 s → the hook. Left in the middle → shorten or strengthen. Finished without reacting → the ending or the topic.
-- Views, likes and countries of one video are noise. Write "hypothesis", the evidence and the test. Name what else differed (platform, hour, cover, length).
-- A posting hour is a hypothesis until this page has several videos per time slot.
-- Do not delete and repost a video that is still getting views; a new post starts from zero.
+## YouTube
+- `studio.youtube.com/channel/<id>/videos/short`: the list. Links `a[href*="/video/"]`.
+- `studio.youtube.com/video/<id>/analytics/tab-overview/period-default`: views, watch hours, "stayed to watch", likes, traffic, countries. The first period shown may not be "Since published": check the label.
+- Average watch time = watch hours x 3600 / views, only when both cover the same period.

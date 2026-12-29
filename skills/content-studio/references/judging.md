@@ -13,6 +13,13 @@ From three produced videos and their critiques. Structure advice is a starting p
 - The person the question is about stays in the frame.
 - A stranger understands the first line without the title.
 
+- Read the first line alone, then see the picture alone: each one makes you stop, and both say the same idea.
+- Something new happens again by second 1.5.
+
+## Story (check it before any drawing)
+- The wrong run shows the **wrong choice**, and that choice causes the bad result. If the person does the right thing and still loses, the lesson is upside down.
+- The right run changes that one choice, and the result changes because of it.
+
 ## Middle
 - By second 6 the viewer knows what they will find out.
 - Every scene adds something new. A scene that repeats an order is cut.
@@ -21,7 +28,7 @@ From three produced videos and their critiques. Structure advice is a starting p
 - A second example must look clearly different from the first, with its own label and clock.
 
 ## End
-- One request, the same in the video and in the post. The last shot returns to the first.
+- One request, the same in the video and in the post. The last shot returns to the first, so that a second viewing starts by itself. A question people want to answer can be the request.
 
 ## Text
 - One short line at a time, visible at once, readable at 360 px wide without zoom. Too long: cut words, never the size.
