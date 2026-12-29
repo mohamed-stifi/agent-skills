@@ -14,3 +14,6 @@
 | A page refuses automated reading | the site's choice | use another source; no fake browser identity |
 | Long wait on a render | sleep loops | a background command that notifies when it ends |
 | Cover is wrong on the platform | the platform takes frame 0 | upload `cover.png` or choose the frame by hand |
+| A render or still never ends and blocks the next one | no time limit | every render through a limit (`pixel-sim-short`: `scripts/limit.mjs`); look after twice the normal time |
+| An agent gets slower and dearer with each message | it reads its whole history at every step | a new agent and `art-notes.md` |
+| `gh` fails with a certificate error | sandbox | `curl` for public data, or ask the user |

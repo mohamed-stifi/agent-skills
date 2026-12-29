@@ -28,6 +28,8 @@ echo mine >"$T/p/brief.md"; expect pass "brief.md kept" "starting again says the
 expect pass mine "starting again does not change the brief" cat "$T/p/brief.md"
 gate new v >/dev/null; expect pass '"value"' "a new video gets the facts template" cat "$T/p/content/v/facts.json"
 expect pass "## Scenes" "a new video gets the plan template" cat "$T/p/content/v/plan.md"
+expect pass "read_at,platform,video" "a new project gets an empty numbers file" cat "$T/p/content/stats.csv"
+echo mine >"$T/p/content/stats.csv"; bash "$SKILL/scripts/start.sh" "$T/p" >/dev/null; expect pass mine "starting again does not change the numbers" cat "$T/p/content/stats.csv"
 expect fail "already exists" "a video is not started twice" gate new v
 expect fail "facts are not ready" "the empty facts template is not approved" gate approve v A yes
 }
@@ -82,14 +84,51 @@ echo '{' >"$T/p/content/v/facts.json";                    expect fail "not valid
 }
 
 rounds() {
-fresh;    expect pass "round 1 of 2" "the first correction is counted" gate round v plan
-          expect pass "round 2 of 2" "the second correction is allowed" gate round v plan
-          expect fail "ask" "the third correction goes to the user" gate round v plan
-          expect pass "round 1 of 2" "another stage has its own count" gate round v hook
+fresh;    expect pass "round 1 of 1" "the first correction is counted" gate round v plan
+          expect fail "ask" "the second correction goes to the user" gate round v plan
+          expect pass "round 1 of 1" "another stage has its own count" gate round v hook
+          expect fail "usage: round" "an unknown stage is refused" gate round v everything
           expect fail "already has gates" "adopt cannot skip the gates of a started video" gate adopt v "in a hurry"
           expect fail "needs a reason" "adopt needs a reason" gate adopt old
 gate adopt old "made before the gates" >/dev/null; expect pass "ok" "an adopted old video can be rendered" gate require old D
           expect pass "made before the gates" "status shows why a video was adopted" gate status old
+}
+
+correcting() { # one critic report, answered once
+upto A; expect fail "no critic report" "nothing can be answered before the critic" gate fixed v critic "must 1: new line"
+report review.md critic fix; echo better >>"$T/p/content/v/plan.md"
+          expect fail "older plan.md" "a corrected plan is refused until the correction is written down" gate approve v B yes
+          expect fail "what changed" "an answer without words is refused" gate fixed v critic " "
+          expect fail "only the critic" "a viewer report cannot be answered with words" gate fixed v viewer-hook "it is better"
+          expect pass "not read again" "the correction is written down, and it says that no critic read it" gate fixed v critic "must 1: new line"
+          expect fail "already corrected once" "a second answer to the same report goes to the user" gate fixed v critic "must 2: other line"
+          expect pass "corrected after the critic: must 1: new line" "the user can approve the corrected plan, and sees what changed" gate approve v B yes
+          expect pass "ok" "drawing can start without a second critic" gate require v B
+echo more >>"$T/p/content/v/plan.md"; expect fail "plan.md changed" "a change after the approval still stops the drawing" gate require v B
+}
+
+everything_now() {
+upto A;   expect fail "gate B" "everything now is refused before the scenes are approved" gate auto v "make it all"
+upto B;   expect fail "own words" "everything now needs the user's words" gate auto v " "
+gate auto v "make it all" >/dev/null; expect fail "gate C" "without a viewer the frames stay closed" gate require v C
+          expect pass "make it all" "status shows that the user asked for everything" gate status v
+report viewer-hook.md viewer-hook; expect pass "ok" "a ready hook opens its gate" gate require v C
+          expect fail "gate D" "a ready hook does not open the final render" gate require v D
+echo r >"$T/p/content/v/viewer-frames.md"
+          expect pass "waits for one repair" "frames to fix ask for one repair" gate record v viewer-frames fix
+          expect fail "gate D" "frames to fix do not open the final render" gate require v D
+gate round v frames >/dev/null; gate record v viewer-frames fix >/dev/null; expect pass "ok" "after the one repair the final render opens" gate require v D
+upto B; gate auto v "make it all" >/dev/null; echo r >"$T/p/content/v/viewer-frames.md"
+          expect fail "gate C" "frames cannot open before the hook" gate record v viewer-frames ready
+upto B; report viewer-hook.md viewer-hook; expect fail "gate C" "without everything now, a ready hook still waits for the user" gate require v C
+upto B; gate auto v "make it all" >/dev/null; report review.md critic; gate approve v B "new story" >/dev/null; report viewer-hook.md viewer-hook
+          expect fail "gate C" "a new story needs a new everything now" gate require v C
+upto B; gate auto v "make it all" >/dev/null; gate approve v B "one word" --small >/dev/null; report viewer-hook.md viewer-hook
+          expect pass "ok" "a small change keeps everything now" gate require v C
+upto B; gate auto v "make it all" >/dev/null; gate approve v A "other topic" >/dev/null; expect pass "waiting" "another topic is waiting for its scenes" gate status v
+          if gate status v | grep -q "make it all"; then echo "FAIL  another topic ends everything now"; fail=1; else echo "ok    another topic ends everything now"; fi
+upto B; gate auto v "make it all" >/dev/null; report viewer-hook.md viewer-hook; gate approve v C "I like it" >/dev/null; report viewer-frames.md viewer-frames
+          expect pass "ok" "approving the hook by hand keeps everything now for the frames" gate require v D
 }
 
 missed_breaks() { # added after breaking gate.mjs on purpose
@@ -108,7 +147,7 @@ fresh; echo old >"$T/p/content/gate.mjs"; bash "$SKILL/scripts/start.sh" "$T/p" 
 }
 
 # each group works in its own folder, at the same time
-all="starting rendering approving changing facts_rules rounds missed_breaks"; ROOT="$T"; pids=()
+all="starting rendering approving changing facts_rules rounds correcting everything_now missed_breaks"; ROOT="$T"; pids=()
 for g in $all; do ( trap - EXIT; T="$ROOT/$g"; mkdir "$T"; "$g"; exit $fail ) >"$ROOT/$g.log" 2>&1 & pids+=($!); done
 bad=0; i=0
 for g in $all; do wait "${pids[$i]}" || bad=1; i=$((i+1)); echo "# $g"; cat "$ROOT/$g.log"; done
