@@ -66,6 +66,7 @@ left in the middle = shorten or strengthen; finished without reacting = change t
 ```jsonc
 {
   "id": "<slug>", "handle": "@yourpage", "music": "tense",      // tense | chip | none
+  "autoSfx": false,           // optional: no automatic sting and blips; use it when a shooting script (shots.json) names every sound
   "voice": {"enabled": false, "name": "am_michael", "speed": 1.1},  // optional local Kokoro voice (am_michael, af_heart, bm_george...)
   "hookStyle": "big",         // big = phone-size hook text + HUD from frame 0 | card = the old small box
   "textStyle": "big",         // captions x2, outlined, whole at once; HUD = one number + one word | small = reference style

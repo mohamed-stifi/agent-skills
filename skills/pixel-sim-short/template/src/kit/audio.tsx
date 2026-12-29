@@ -24,7 +24,7 @@ export const SoundTrack: React.FC<{ep: Episode; tl: Timeline; voice?: VoiceTimes
   const items: React.ReactNode[] = [];
   tl.beats.forEach((b) => {
     const kind = b.kind ?? 'caption';
-    (AUTO[kind] ?? []).forEach((a, k) => items.push(
+    (ep.autoSfx === false ? [] : AUTO[kind] ?? []).forEach((a, k) => items.push(
       <Sequence key={`${b.id}-auto${k}`} from={b.from} durationInFrames={FPS * 3} layout="none">
         <Audio src={staticFile(`sfx/${a.id}.wav`)} volume={a.vol} />
       </Sequence>,

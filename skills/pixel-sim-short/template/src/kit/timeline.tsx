@@ -40,6 +40,7 @@ export type Episode = {
   target?: [number, number]; // wanted total seconds, read by scripts/check.mjs and qc.mjs
   music?: 'tense' | 'chip' | 'none';
   musicVol?: number;
+  autoSfx?: boolean; // false = only the sounds written in the beats
   hud?: {meter: {label: string; unit?: string; decimals?: number; good?: 'high' | 'low'; max?: number}; side?: {label: string}; tags?: string[]};
   beats: Beat[];
   post?: {title?: string; caption?: string; hashtags?: string[]; sources?: string[]; [field: string]: string | string[] | undefined}; // extra fields fill templates/post.txt

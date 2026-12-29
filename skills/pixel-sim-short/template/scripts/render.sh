@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Render one episode: 270x480 PNG frames -> x4 nearest upscale -> 1080x1920 MP4 + cover + post.txt.
-# usage: bash scripts/render.sh <slug> [--sheet | --beat id,id | --from s --to s]   (run from the studio folder)
+# usage: bash scripts/render.sh <slug> [--sheet | --draft | --beat id,id | --from s --to s]   (run from the studio folder)
 #   --sheet: one still per beat into out/<slug>/sheet.png (fast layout check), no video.
+#   --draft: every frame with its sound as a small video (out/<slug>/draft.mp4), to look at before the final one. A part may follow: --draft --beat id
 #   --beat / --from --to: after a full render, draw only this part again; the other frames are kept and spot-checked.
 set -euo pipefail
-SLUG="${1:?usage: render.sh <slug> [--sheet | --beat id,id | --from s --to s]}"; shift
-MODE="${1:-}"
+SLUG="${1:?usage: render.sh <slug> [--sheet | --draft | --beat id,id | --from s --to s]}"; shift
+MODE="${1:-}"; [ "$MODE" = "--draft" ] && shift
 GATE="${CONTENT_GATE:-../content/gate.mjs}"   # approvals of the content-studio skill; without that file nothing is asked
-if [ -f "$GATE" ]; then node "$GATE" require "$SLUG" "$([ "$MODE" = "--sheet" ] && echo C || echo D)"; fi
+if [ -f "$GATE" ]; then node "$GATE" require "$SLUG" "$(case "$MODE" in --sheet|--draft) echo C;; *) echo D;; esac)"; fi
 CONC="${CONCURRENCY:-$(( $(sysctl -n hw.ncpu 2>/dev/null || nproc) / 2 ))}"  # half the cores: keeps laptops cool
 node scripts/registry.mjs >/dev/null
 node scripts/check.mjs "$SLUG"
@@ -35,6 +36,11 @@ echo "[2/3] audio"
 KEY=$({ cat "src/episodes/$SLUG/episode.json" "src/episodes/$SLUG/voice.json" src/kit/audio.tsx src/kit/durations.js public/sfx/*.wav public/music/*.wav 2>/dev/null || true; } | shasum | cut -d' ' -f1)
 if [ -s "$C/audio.wav" ] && [ "$(cat "$C/audio.key" 2>/dev/null)" = "$KEY" ]; then echo "same sound, kept"
 else node scripts/limit.mjs "${RENDER_LIMIT:-420}" npx remotion render src/index.ts "$SLUG" "$C/audio.wav" --codec=wav --log=error; echo "$KEY" >"$C/audio.key"; fi
+if [ "$MODE" = "--draft" ]; then
+  ffmpeg -loglevel error -y -framerate 30 -i "$C/frames/%05d.png" -i "$C/audio.wav" -vf "scale=540:960:flags=neighbor" -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p \
+    -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -c:a aac -shortest "$OUT/draft.mp4"
+  echo "DRAFT: $PWD/$OUT/draft.mp4"; exit 0
+fi
 echo "[3/3] upscale x4 + encode"
 ffmpeg -loglevel error -y -framerate 30 -i "$C/frames/%05d.png" -i "$C/audio.wav" \
   -vf "scale=1080:1920:flags=neighbor" -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p -threads "$CONC" \

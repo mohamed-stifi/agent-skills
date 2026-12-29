@@ -2,7 +2,7 @@
 name: pixel-sim-short
 description: Turn a health, first-aid, disaster-survival, body or "how it works" topic into a finished vertical pixel-art simulation short (TikTok / Reels / Shorts, 1080x1920 MP4 + cover + post text) in the no-voice "game HUD + x-ray lens + wrong way → rewind → right way" style of viral pixel medical channels — locally and free (Remotion, generated chiptune/SFX, no paid APIs, no AI video). Use when the user asks for a pixel-art / 8-bit / retro science or first-aid video, "a video like the.night.clinic or 8bit science", "why X? first-aid or survival short" (earthquake, flood, fire, rip current...), or gives a list of topics to turn into such videos.
 metadata:
-  version: "1.6.0"
+  version: "1.7.0"
   author: mohamed-stifi
 ---
 
@@ -66,7 +66,7 @@ Stop condition: `CHECK OK`, total 60–72 s, or inside `"target": [min, max]` if
 
 ## Step 5 — Visuals = `Scene.tsx`
 
-Read `references/visual-guide.md` and `references/kit-api.md`. Write `STUDIO/src/episodes/SLUG/Scene.tsx`:
+Read `references/visual-guide.md` and `references/kit-api.md`. Fire, water, smoke, weather or an impact: `references/effects.md`, do not draw it from rectangles. Write `STUDIO/src/episodes/SLUG/Scene.tsx`:
 one backdrop, 2–3 `Person`s, props, and a `Lens` on the organ for each mechanism beat. Drive every change from
 `useBeat()` (`after`, `since`, `ramp`), never from raw frames. Then `npx tsc --noEmit` must print nothing.
 
@@ -97,6 +97,11 @@ Open `out/SLUG/sheet.png` (one frame per beat, at 75 % of the beat). Check every
 feet on the floor (not through it), no person covering another's face, lens over the right body part and below the
 caption (lens top ≥ y 125), nothing important below y≈400 (TikTok UI), compare panels show both endings, last frame = hook scene.
 `check` and `tsc` cannot see these problems — only the sheet can.
+
+### Draft
+
+`bash scripts/render.sh SLUG --draft` draws every frame with its sound into `out/SLUG/draft.mp4` (540x960). Watch motion and rhythm there; fix; then the final render.
+With the `content-studio` skill, `node ../content/shots.mjs film SLUG out/SLUG/draft.mp4` compares it with the shooting script.
 
 ## Step 7 — Render
 
