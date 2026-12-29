@@ -1,0 +1,14 @@
+{"length": 6, "size": [1080, 1920], "place": "a kitchen table: bowl on the left, glass on the right, window behind", "shots": [
+ {"id": "crack", "from": 0, "to": 3, "new": "the egg is old", "frame": "close", "view": "above the bowl", "camera": {"move": "push", "why": "the yolk is the clue"},
+  "start": "a hand holds an egg over a bowl", "middle": "the egg falls and opens", "end": "a flat yolk in the bowl",
+  "blocks": [{"name": "egg", "at": [0.3, 0.5, 0.3, 0.2]}, {"name": "hand", "at": [0.6, 0.35, 0.3, 0.2], "to": [0.9, 0.3, 0.3, 0.2]}], "focus": "egg",
+  "events": [{"at": 0.2, "does": "the hand cracks the egg", "sound": "crack"}, {"at": 1.6, "does": "the yolk spreads", "sound": "soft splat"}],
+  "text": [{"at": 0, "until": 2.5, "words": "FLAT YOLK?", "box": [0.1, 0.15, 0.7, 0.15]}],
+  "in": {"egg": "whole", "bowl": "empty"}, "out": {"egg": "open, flat", "bowl": "egg inside"}, "next": "cut"},
+ {"id": "glass", "from": 3, "to": 6, "new": "a glass of water tells the age", "frame": "medium", "view": "from the table", "camera": {"move": "hold"},
+  "start": "a second egg over a glass of water", "middle": "it sinks", "end": "it stands on its end",
+  "blocks": [{"name": "egg", "at": [0.4, 0.5, 0.2, 0.15], "to": [0.4, 0.6, 0.2, 0.15]}], "focus": "egg",
+  "events": [{"at": 3.2, "does": "the egg drops in", "sound": "plop"}, {"at": 5, "does": "the egg stands up", "sound": "ting"}],
+  "text": [{"at": 3.2, "until": 5.6, "words": "STANDS UP = USE IT SOON", "box": [0.1, 0.15, 0.7, 0.15]}],
+  "in": {"egg": "open, flat", "bowl": "egg inside"}, "out": {"egg": "standing"}, "next": "loop", "nextWhy": "the hand takes the next egg to the bowl"}
+]}

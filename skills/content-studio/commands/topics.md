@@ -1,19 +1,18 @@
-# topics: find the next video
+# topics: what to make next
 
-Ends with a ranked list. No plan, no hooks drawn, no `facts.json`.
+Ends with a ranked list. No script, no facts file.
 
-1. One `content-researcher` with `brief.md`, the old cases and this page. Default 5 ideas.
-2. Where it looks, in this order. Stop when there are about 12 raw ideas:
-   - **Our own comments**: every question, objection and "but what if...".
-   - **Outliers**: 3 to 5 similar pages. Compare each video with the **median of its own page**, never raw views. 2x is strong, 5x is huge. Under 10 videos of a page: say "low confidence". Take the mechanic ("two options, one is a trap"), never the video.
-   - **Search suggestions** for one seed word on TikTok or YouTube.
+1. One `content-researcher` with `brief.md`, the older videos and this page. 5 ideas unless the user says a number.
+2. It looks here, in this order, until it has about 12 raw ideas:
+   - **Our comments:** every question, objection and "but what if".
+   - **Outliers** on 3 to 5 similar pages: a video against the **median of its own page**. 2x is strong, 5x is huge; under 10 videos of a page, "low confidence". Take the mechanic, never the video.
+   - **Search suggestions** for one seed word on the platform.
 3. Filter, cheapest test first:
-   - **Hook test:** three first lines in a minute. All flat = drop the idea.
-   - **Stranger test:** someone who never saw the page understands it.
-   - **Value:** the sentence for a friend is surprising, not general.
-   - **Rules** of `brief.md` (topics to avoid, blood, danger to copy).
-   - **Two sources** exist and open. Do not write the facts yet.
-4. Show at most 5: the first line, the value sentence, what moves in second 1, the evidence with its link and date, the risk. Then your order, and a **backup** for the first one.
+   - Three first lines in a minute. All flat: the idea is the problem, drop it.
+   - A stranger understands it without knowing the page.
+   - The value sentence surprises. If ten other videos could use it, it is general.
+   - It can be **seen**: something changes in the picture, not only in the text.
+   - It respects the rules of `brief.md`, and its claims have sources that open.
+4. Show for each: first line, value sentence, the first second, the evidence with link and date, the risk. Then your order, and a backup for the first.
 
-**Series.** One premise, many parts, only when the brief says the page is ready for it. Test the premise with one or two single videos first.
-Each part must be complete alone: nobody has to see part 1 to understand part 2. The number goes in the title or a small corner, never in the hook line.
+**Series:** one premise, many parts. Test the premise with one or two single videos. Each part is complete alone. The number goes in the title, not in the first line.

@@ -1,16 +1,15 @@
-# change: a small edit of a video
+# change: a small edit
 
-First decide what it is, and say it:
+Say in one sentence what you understood, and which row it is:
 
 | Change | Do |
 |---|---|
-| A word, a colour, one scene's drawing | the steps below |
-| A fact or an instruction | researcher checks it first, then gate A again |
-| The story (who does what, or what it causes) | not small: `make` from stage 2, with a new story card |
+| a word, a colour, a timing, one shot | the steps below |
+| a fact or an instruction | `content-researcher` checks it, gate A again |
+| who does what, or what it causes | the story changed: `commands/script.md` from step 2 |
 
-1. You change that line of `plan.md`, then `node content/gate.mjs approve SLUG B "their words" --small`.
-2. A **new** `content-animator` with `plan.md`, `art-notes.md` and the one change. It draws only that part (`pixel-sim-short`: `render.sh SLUG --beat id`).
-3. A viewer only if the first 3 seconds or the meaning of a scene changed.
-4. Tell the user which seconds changed and where the file is. Collect several wishes before drawing: one render for all of them.
-
-The user sends feedback from a partner: repeat it in one sentence, say which row of the table it is, then do it.
+1. Collect all the wishes first: one drawing for all of them.
+2. You edit `shots.json` (and `plan.md` when the story card or a hook changes) until `shots.mjs check SLUG` passes. Then `gate.mjs approve SLUG B "their words" --small`.
+3. A new `content-animator`: the changed shots, `shots.json`, `art-notes.md`. It draws only that part.
+4. `shots.mjs film SLUG VIDEO`. A viewer only if the first 3 seconds or the meaning of a shot changed.
+5. Tell the user which seconds changed and where the file is. The same remark for the second time: suggest `learn`.

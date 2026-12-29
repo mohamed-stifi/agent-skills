@@ -8,7 +8,7 @@ One repo = one source of truth: install by symlink and every agent updates with 
 
 | Skill | Version | What it does | Needs |
 |---|---|---|---|
-| [content-studio](skills/content-studio/) | 2.0.0 | Runs a short-video channel with six separate commands: stats, topics, critique, make, change, platforms. Each does one job with a limit of agents. Approval gates enforced by a script the render scripts obey; numbers counted by a script. | node 18+, a style skill |
+| [content-studio](skills/content-studio/) | 3.0.0 | Runs a short-video channel in any niche with separate commands: stats, topics, study, script, critique, make, change, platforms, learn. A shot-by-shot script checked by a program and played as an animatic before anything is drawn; the film is then compared with it. | node 18+, ffmpeg, a style skill |
 | [explainer-short](skills/explainer-short/) | 1.1.1 | Idea → finished vertical explainer video (MP4 1080×1920 + .srt + cover + upload text) in a dark-canvas, hand-lettered, one-continuous-diagram tech style. Local & free. | node 18+, ffmpeg, uv |
 | [pixel-sim-short](skills/pixel-sim-short/) | 1.6.0 | Health / first-aid / body topic → finished no-voice pixel-art simulation short (MP4 1080×1920 + cover + post text with sources): game HUD meter, typewriter captions, x-ray lens, wrong way → rewind → right way → ✗/✓ compare → rule → poll loop. Local & free. | node 18+, ffmpeg |
 | [video-style-extractor](skills/video-style-extractor/) | 1.0.1 | Example videos (links) → measured style guide (`style.md`) an agent can follow. | ffmpeg, uv |
