@@ -8,3 +8,4 @@ export * from './tissue';
 export * from './world';
 export * from './audio';
 export * from './Episode';
+export * from './fx';

@@ -1,5 +1,10 @@
 # Changelog — pixel-sim-short
 
+## 1.7.0 — 2026-12-29
+- `add_fx.sh` and `<Fx>`: 244 pixel effects from pixelfx (MIT) at one reviewed version, refused when its content differs. `references/effects.md`.
+- `"autoSfx": false` in `episode.json`: only the sounds that the script names.
+- `render.sh SLUG --draft`: a small video with sound before the final render. With `content-studio` it needs gate C, not D.
+
 ## 1.6.0 — 2026-12-29
 - `limit.mjs`: stills stop after 60 s and renders after 420 s, with the browser they opened. One hung still had blocked two videos for 23 minutes.
   `STILL_LIMIT` and `RENDER_LIMIT` change the seconds.
