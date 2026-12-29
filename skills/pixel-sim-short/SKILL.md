@@ -2,7 +2,7 @@
 name: pixel-sim-short
 description: Turn a health, first-aid, disaster-survival, body or "how it works" topic into a finished vertical pixel-art simulation short (TikTok / Reels / Shorts, 1080x1920 MP4 + cover + post text) in the no-voice "game HUD + x-ray lens + wrong way → rewind → right way" style of viral pixel medical channels — locally and free (Remotion, generated chiptune/SFX, no paid APIs, no AI video). Use when the user asks for a pixel-art / 8-bit / retro science or first-aid video, "a video like the.night.clinic or 8bit science", "why X? first-aid or survival short" (earthquake, flood, fire, rip current...), or gives a list of topics to turn into such videos.
 metadata:
-  version: "1.5.0"
+  version: "1.6.0"
   author: mohamed-stifi
 ---
 
@@ -105,6 +105,7 @@ cd STUDIO && bash scripts/render.sh SLUG
 ```
 ≈ 40 s per minute of video on a laptop (renders at 270×480, upscales ×4). Output: `out/SLUG/SLUG.mp4`, `cover.png`, `post.txt`.
 Stop condition: `QC: PASS` (length, size, loudness −14 LUFS ± 2, true peak, frame 0 not black). Render one episode at a time: two share a build cache.
+Every drawing command stops by itself (`LIMIT:`, exit 124) after 60 s for a still and 420 s for a render; a slower machine or a longer video sets `STILL_LIMIT` or `RENDER_LIMIT` in seconds.
 Then open `out/SLUG/phone.png` (one frame per beat at 360 px wide, real phone size): every text must be readable without zoom,
 and no text may cover a face or the action. Fix by cutting words, never by shrinking the text.
 `bash scripts/ui-check.sh SLUG` shows about where TikTok's buttons and caption sit: keep the main object out of them (y < 388, x < 238).

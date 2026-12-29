@@ -19,7 +19,7 @@ if [ "$MODE" = "--sheet" ]; then
   FRAMES=$(node scripts/frames.mjs "$SLUG" sheet)
   rm -rf "$OUT/sheet"; mkdir -p "$OUT/sheet"; k=0
   for f in $FRAMES; do
-    npx remotion still src/index.ts "$SLUG" "$OUT/sheet/s_$(printf %02d $k).png" --frame=$f --log=error; k=$((k+1))
+    node scripts/limit.mjs "${STILL_LIMIT:-60}" npx remotion still src/index.ts "$SLUG" "$OUT/sheet/s_$(printf %02d $k).png" --frame=$f --log=error; k=$((k+1))
   done
   ROWS=$(( (k + 7) / 8 ))
   ffmpeg -loglevel error -y -pattern_type glob -i "$OUT/sheet/s_*.png" -vf "scale=540:960:flags=neighbor,tile=8x${ROWS}:padding=4:color=white" -frames:v 1 "$OUT/sheet.png"
@@ -30,11 +30,11 @@ fi
 
 C="$OUT/cache"; mkdir -p "$C"
 echo "[1/3] frames ($TOTAL at 270x480, concurrency $CONC)"
-CONCURRENCY="$CONC" node scripts/draw.mjs "$SLUG" "$@"
+CONCURRENCY="$CONC" node scripts/limit.mjs "${RENDER_LIMIT:-420}" node scripts/draw.mjs "$SLUG" "$@"
 echo "[2/3] audio"
 KEY=$({ cat "src/episodes/$SLUG/episode.json" "src/episodes/$SLUG/voice.json" src/kit/audio.tsx src/kit/durations.js public/sfx/*.wav public/music/*.wav 2>/dev/null || true; } | shasum | cut -d' ' -f1)
 if [ -s "$C/audio.wav" ] && [ "$(cat "$C/audio.key" 2>/dev/null)" = "$KEY" ]; then echo "same sound, kept"
-else npx remotion render src/index.ts "$SLUG" "$C/audio.wav" --codec=wav --log=error; echo "$KEY" >"$C/audio.key"; fi
+else node scripts/limit.mjs "${RENDER_LIMIT:-420}" npx remotion render src/index.ts "$SLUG" "$C/audio.wav" --codec=wav --log=error; echo "$KEY" >"$C/audio.key"; fi
 echo "[3/3] upscale x4 + encode"
 ffmpeg -loglevel error -y -framerate 30 -i "$C/frames/%05d.png" -i "$C/audio.wav" \
   -vf "scale=1080:1920:flags=neighbor" -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p -threads "$CONC" \
