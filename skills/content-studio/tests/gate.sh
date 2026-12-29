@@ -125,6 +125,10 @@ upto B; gate auto v "make it all" >/dev/null; report review.md critic; gate appr
           expect fail "gate C" "a new story needs a new everything now" gate require v C
 upto B; gate auto v "make it all" >/dev/null; gate approve v B "one word" --small >/dev/null; report viewer-hook.md viewer-hook
           expect pass "ok" "a small change keeps everything now" gate require v C
+upto B; gate auto v "make it all" >/dev/null; gate approve v A "other topic" >/dev/null; expect pass "waiting" "another topic is waiting for its scenes" gate status v
+          if gate status v | grep -q "make it all"; then echo "FAIL  another topic ends everything now"; fail=1; else echo "ok    another topic ends everything now"; fi
+upto B; gate auto v "make it all" >/dev/null; report viewer-hook.md viewer-hook; gate approve v C "I like it" >/dev/null; report viewer-frames.md viewer-frames
+          expect pass "ok" "approving the hook by hand keeps everything now for the frames" gate require v D
 }
 
 missed_breaks() { # added after breaking gate.mjs on purpose

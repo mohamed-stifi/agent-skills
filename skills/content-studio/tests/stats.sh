@@ -54,4 +54,19 @@ rows "$(row "2026-12-22 08:00" facebook a "$P" 400)" "$(row "2026-12-21 20:00" f
 rows "$(row "$R" facebook a "$P" 10)" "$(row "$R" facebook a "2026-12-22 10:00" 20)"
                                                        expect pass "2 posts" "the same video posted twice is two posts" stats report
                                                        without "growth" "two posts of one video are not growth" stats report
+echo "# at the limits"
+many() { local a=() i; for i in $(seq "$1"); do a+=("$(row "$R" tiktok "v$i" "$P" $((i * 100)))"); done; rows "${a[@]}"; }
+many 9;                                                expect pass "low confidence" "nine posts are still low confidence" stats report
+many 10;                                               without "low confidence" "ten posts are enough" stats report
+first_video() { stats report | sed -n 4p; }
+                                                       expect pass "v10 " "the best video comes first" first_video
+rows "$R,tiktok,a,$P,,5,,,,,,,,100,,,,,";              expect pass "ok: 1 rows" "a share of exactly 100 is accepted" stats check
+rows "$(row "2026-12-25 09:59" tiktok a "2026-12-24 10:00" 100)"; expect pass "do not judge it yet" "the mark of a young post is explained" stats report
+rows "$(row "$R" tiktok a "$P" 100)" "$(row "$R" tiktok b "2026-12-23 10:00" 50)"; expect pass "can still grow" "the mark of a younger post is explained" stats report
+rows "$(row "$R" tiktok a "$P" 100)" "$(row "$R" tiktok b "2026-12-22 22:00" 50)"; without "b \+" "a post of exactly half the age is not marked" stats report
+rows "$(row "$R" tiktok a "$P" 100 "" 5)";             expect pass "a +120 +100 +- +5 +- " "watch time without a length has no share" stats report
+rows "$(row "2026-12-24 10:00" tiktok a "$P" 100)" "$(row "$R" tiktok a "$P" 100)"; expect pass "\+0 +0.0" "no growth is shown as +0" stats report
+rows "$(row "2026-12-24 10:00" tiktok a "$P" 148)" "$(row "$R" tiktok a "$P" 100)"; expect pass " -48 +-2.0" "views that a platform took away are shown as a loss" stats report
+rows "$(row "$R" tiktok a "$P" 100)"; sed 's/$/\r/' "$T/stats.csv" >"$T/w" && mv "$T/w" "$T/stats.csv"
+                                                       expect pass "ok: 1 rows" "a file saved by a spreadsheet on Windows is accepted" stats check
 [ $fail = 0 ] && echo "ALL OK" || { echo "TESTS FAILED"; exit 1; }
