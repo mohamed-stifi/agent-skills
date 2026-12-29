@@ -53,6 +53,7 @@ if shots check v | grep -q "in a row"; then echo "FAIL  the same framing later i
 echo "# text, voice, sound"
 refuse 'a.text[0].until=0.9' "reading it takes 1.0 s" "a text that is gone too fast is refused"
 refuse 'b.text[0].until=4.6' "reading it takes 1.5 s" "a longer text needs longer"
+accept 'a.text[0].words="FLAT      \n      YOLK?";a.text[0].until=1.05' "spaces between words are not read"
 refuse 'b.text[0].until=4.68' "reading it takes 1.5 s" "a little too fast is still too fast"
 accept 'a.text=[{at:1.2,until:2.4,words:"OLD",box:[0.1,0.15,0.7,0.15]},{at:0.1,until:1.2,words:"FLAT",box:[0.1,0.15,0.7,0.15]}]' "texts may follow each other at once, in any order in the file"
 refuse 'a.text=[{at:1,until:2.4,words:"OLD",box:[0.1,0.15,0.7,0.15]},{at:0,until:1.5,words:"FLAT",box:[0.1,0.15,0.7,0.15]}]' "one at a time" "texts that overlap are found in any order in the file"
@@ -107,7 +108,7 @@ if command -v ffmpeg >/dev/null; then echo "# film"
   move="testsrc2=s=180x320:r=30"; tone="sine=440"
   clip "$move" "$tone" 6 good & clip "$move" "$tone" 5 short & clip "$move,drawbox=t=fill:c=black:enable='between(t,2,2.5)'" "$tone" 6 black &
   clip "$move,loop=60:1:60,setpts=N/30/TB" "$tone" 6 frozen & clip "$move,drawbox=t=fill:c=white:enable='between(n,75,75)'" "$tone" 6 flash &
-  clip "$move" "$tone" 6.5 long & clip "$move" "$tone" 5.7 bit &
+  clip "$move" "$tone" 5.87 hair & clip "$move" "$tone" 6.5 long & clip "$move" "$tone" 5.7 bit &
   clip "testsrc2=s=180x320:r=30,drawbox=t=fill:c=white:enable='between(n,90,90)'" "$tone" 6 atcut & clip "$move,drawbox=t=fill:c=white:enable='between(n,48,48)'" "$tone" 6 atevent &
   clip "$move" "sine=440,volume=0:enable='between(t,2,4)'" 6 quiet & ffmpeg -v error -y -f lavfi -i "$move" -t 6 -pix_fmt yuv420p "$T/mute.mp4" & wait
   script ''
@@ -116,6 +117,8 @@ if command -v ffmpeg >/dev/null; then echo "# film"
   expect pass 6 "three pictures for each shot" bash -c "ls '$T/v/inspect' | wc -l"
   expect fail "the film is 5.0" "a film that is too short is refused" shots film v "$T/short.mp4"
   expect fail "the film is 6.5" "a film that is too long is refused" shots film v "$T/long.mp4"
+  expect pass "FILM OK" "a film a few frames short still gives its last picture" shots film v "$T/hair.mp4"
+  expect pass "3-end" "and that picture exists" ls "$T/v/inspect/02-glass-3-end.png"
   expect fail "the film is 5.7" "a few missing frames are found" shots film v "$T/bit.mp4"
   quietly() { if shots film v "$T/$1.mp4" | grep -q sudden; then echo "FAIL  $2"; fail=1; else echo "ok    $2"; fi; }
   quietly atcut "a sudden change at a cut is expected"; quietly atevent "a sudden change at an event is expected"
