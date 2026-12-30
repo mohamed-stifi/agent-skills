@@ -1,0 +1,16 @@
+{
+  "read_at": "2026-01-10 20:00",
+  "findings": [
+    {"id": "start", "what": "Half of the viewers leave in the first 3 seconds.", "kind": "measured", "evidence": ["tiktok/001/at3_pct=48"]},
+    {"id": "place", "what": "The shop front in frame 0 says 'advert'.", "kind": "likely", "evidence": ["tiktok/001/at3_pct=48"], "check": "a film of the same kind that opens on the hands"}
+  ],
+  "changes": [
+    {"where": "video", "now": "opens on the shop front", "then": "opens on the hands already cutting", "from": ["place"]},
+    {"where": "platform", "platform": "facebook", "now": "posted at 10:00", "then": "posted at 19:00, viewers' time", "from": ["start"]}
+  ],
+  "hypotheses": [
+    {"id": "hands-first", "next": true, "status": "proposed", "believe": "People stay when the work is already happening in frame 0.", "from": ["start", "place"],
+     "change_one": "the first second", "keep_same": "length, kind of subject, hour, request at the end", "metric": "at3_pct", "platforms": ["tiktok"], "videos": 3,
+     "wins_if": "at3_pct is 58 or more on 2 of 3 videos after 24 h", "wrong_if": "at3_pct stays under 50 on 2 of 3 videos"}
+  ]
+}

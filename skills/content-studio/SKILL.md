@@ -1,9 +1,9 @@
 ---
 name: content-studio
-description: Runs a short-video channel (TikTok, Reels, Shorts, Facebook) in any niche with separate commands - stats, topics, study a reference video, script (shot by shot, checked by a program), critique, make, change, platforms, learn. Use when the user starts a content page, has an idea for a video, asks for the next video, a script or storyboard, a critique, page statistics, settings per platform, wants to learn from another video, or says that a mistake must not happen again. It chooses a style skill (pixel-sim-short, explainer-short...) for the drawing.
-argument-hint: "[stats | topics | study | script | critique | make | change | platforms | learn] [video or idea]"
+description: Runs a short-video channel (TikTok, Reels, Shorts, Facebook) in any niche with separate commands - stats dashboard, insights (why, what to change, hypotheses to test), rivals, topics, study a reference video, script (shot by shot, checked by a program), critique, make, change, platforms, learn. Use when the user starts a content page, has an idea for a video, asks for the next video, a script or storyboard, a critique, page statistics, why a video or a platform does badly, competitors, settings per platform, wants to learn from another video, or says that a mistake must not happen again. It chooses a style skill (pixel-sim-short, explainer-short...) for the drawing.
+argument-hint: "[stats | insights | rivals | topics | study | script | critique | make | change | platforms | learn] [video or idea]"
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
   author: mohamed-stifi
 ---
 
@@ -13,7 +13,9 @@ One command does one job, then stops. `SKILL` = this folder. `PROJECT` = the cha
 
 | Command | The user wants | Read | Most agents |
 |---|---|---|---|
-| `stats` | how the page is doing | `commands/stats.md` | 1 |
+| `stats` | what happened: the numbers and a dashboard, of the page, one video or one platform | `commands/stats.md` | 1 |
+| `insights` | why it happened, what to change, what to test | `commands/insights.md` | 1 |
+| `rivals` | what works on similar pages | `commands/rivals.md` | 1 |
 | `topics` | what to make next | `commands/topics.md` | 1 |
 | `study` | to learn from a video that worked | `commands/study.md` | 1 |
 | `script` | the complete film on paper: every shot, camera, event, text and sound | `commands/script.md` | 4 |

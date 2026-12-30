@@ -28,7 +28,7 @@ Numbers that creators repeat ("70% completion", "60% stayed", "post 3 to 5 a wee
 
 ## Improving: one test at a time
 
-1. **One thing changes**: first second, cover, first line, length or hour. Start with the leak that `stats` found.
+1. **One thing changes**: first second, cover, first line, length or hour. Start with the hypothesis marked first in `insights`.
 2. **The rule comes first**, in `brief.md`: "B wins if *stayed* is 20% better, and shares are not worse."
 3. Same platform, close topic, same length and hour. Read both at the same age, 24 h or more.
 4. **3 to 5 pairs** before it is a rule. A tie means: test something else.

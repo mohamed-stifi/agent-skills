@@ -2,22 +2,24 @@
 // Numbers of the page, counted by a script and not by an agent. Lives in <project>/content/stats.mjs, reads content/stats.csv.
 // node content/stats.mjs check                     every row is usable (exit 1 = no)
 // node content/stats.mjs report [platform]         last reading per video, lift against the platform's middle video, growth between readings
+// insights.mjs and rivals.mjs use the exported parts.
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-const FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'stats.csv');
-const COLS = ['read_at', 'platform', 'video', 'posted_at', 'length_s', 'views', 'viewers', 'likes', 'comments', 'saves', 'shares', 'follows',
+export const HERE = path.dirname(fs.realpathSync(fileURLToPath(import.meta.url)));
+const FILE = path.join(HERE, 'stats.csv');
+export const COLS = ['read_at', 'platform', 'video', 'posted_at', 'length_s', 'views', 'viewers', 'likes', 'comments', 'saves', 'shares', 'follows',
   'avg_watch_s', 'full_pct', 'at1_pct', 'at3_pct', 'stayed_pct', 'engaged_views', 'note'];
-const PLATFORMS = ['tiktok', 'instagram', 'youtube', 'facebook'];
+export const PLATFORMS = ['tiktok', 'instagram', 'youtube', 'facebook'];
 const TEXT = ['read_at', 'platform', 'video', 'posted_at', 'note'];
 const stop = (m) => { console.error(`STATS: ${m}`); process.exit(1); };
 // local clock times without a zone: only differences matter, so read them as UTC
-const time = (s) => (/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(s) ? Date.parse(s.replace(' ', 'T') + 'Z') : NaN);
-const hours = (a, b) => (time(b) - time(a)) / 36e5;
-const median = (v) => { const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+export const time = (s) => (/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(s) ? Date.parse(s.replace(' ', 'T') + 'Z') : NaN);
+export const hours = (a, b) => (time(b) - time(a)) / 36e5;
+export const median = (v) => { const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
-function load() {
+export function load() {
   if (!fs.existsSync(FILE)) stop('content/stats.csv is missing. Run start.sh of the content-studio skill');
   const lines = fs.readFileSync(FILE, 'utf8').split(/\r?\n/), problems = [], rows = [], seen = new Set();
   if (lines[0] !== COLS.join(',')) stop(`the first line must be: ${COLS.join(',')}`);
@@ -45,7 +47,7 @@ function load() {
   return rows;
 }
 
-const table = (head, rows) => {
+export const table = (head, rows) => {
   const w = head.map((h, i) => Math.max(h.length, ...rows.map((r) => r[i].length)));
   for (const r of [head, ...rows]) console.log(('  ' + r.map((c, i) => (i ? c.padStart(w[i]) : c.padEnd(w[i]))).join('  ')).trimEnd());
 };
@@ -79,7 +81,10 @@ function report(only) {
   }
 }
 
-const [cmd, arg] = process.argv.slice(2);
-if (cmd === 'check') console.log(`ok: ${load().length} rows`);
-else if (cmd === 'report') { if (arg && !PLATFORMS.includes(arg)) stop(`platform must be ${PLATFORMS.join(', ')}`); report(arg); }
-else stop('usage: stats.mjs check | report [tiktok|instagram|youtube|facebook]');
+const isMain = process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+if (isMain) {
+  const [cmd, arg] = process.argv.slice(2);
+  if (cmd === 'check') console.log(`ok: ${load().length} rows`);
+  else if (cmd === 'report') { if (arg && !PLATFORMS.includes(arg)) stop(`platform must be ${PLATFORMS.join(', ')}`); report(arg); }
+  else stop('usage: stats.mjs check | report [tiktok|instagram|youtube|facebook]');
+}

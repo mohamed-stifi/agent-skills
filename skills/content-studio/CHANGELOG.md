@@ -1,5 +1,12 @@
 # Changelog — content-studio
 
+## 3.1.0 — 2026-12-30
+`stats` gave a table and one fix. The user wanted to know why, and what to try next.
+- `stats` now says what happened, on a dashboard: all platforms, one video or one platform.
+- New `insights`: the same film compared across platforms, signals, patterns, then reasons, changes and hypotheses. `insights.mjs check` refuses a reason whose number is not in the data, and a hypothesis that cannot fail.
+- New `rivals`: public numbers of similar pages with `yt-dlp`, free and without a login; outliers and flops against each page's own middle.
+- `content/videos.json` holds the traits of each video. Usage change: run `start.sh` again in an old project.
+
 ## 3.0.0 — 2026-12-29
 - **A shooting script** (`shots.json`) before any drawing: start, middle and end of each shot, camera, places, events with sound, text, and the state of everything across the cut.
   `shots.mjs check` refuses holes, things that disappear, text that is too fast or covers the main thing. `animatic` plays it as boxes with real times. `film` compares the render with it.
