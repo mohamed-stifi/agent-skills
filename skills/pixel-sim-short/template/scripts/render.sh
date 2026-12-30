@@ -8,7 +8,7 @@ set -euo pipefail
 SLUG="${1:?usage: render.sh <slug> [--sheet | --draft | --beat id,id | --from s --to s]}"; shift
 MODE="${1:-}"; [ "$MODE" = "--draft" ] && shift
 GATE="${CONTENT_GATE:-../content/gate.mjs}"   # approvals of the content-studio skill; without that file nothing is asked
-NEEDS=D; if [ "$MODE" = "--sheet" ] || [ "$MODE" = "--draft" ]; then NEEDS=C; fi
+NEEDS=D; if [ "$MODE" = "--sheet" ] || [ "$MODE" = "--draft" ]; then NEEDS=B; fi
 if [ -f "$GATE" ]; then node "$GATE" require "$SLUG" "$NEEDS"; fi
 CONC="${CONCURRENCY:-$(( $(sysctl -n hw.ncpu 2>/dev/null || nproc) / 2 ))}"  # half the cores: keeps laptops cool
 node scripts/registry.mjs >/dev/null

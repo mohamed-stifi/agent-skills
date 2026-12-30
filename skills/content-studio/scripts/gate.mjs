@@ -2,12 +2,12 @@
 // Gates of one video: who approved what, and for which version of the plan. Lives in <project>/content/gate.mjs.
 // node content/gate.mjs new SLUG
 // node content/gate.mjs status SLUG
-// node content/gate.mjs record SLUG critic|viewer-hook|viewer-frames|inspector ready|fix   (after the agent's report is saved)
+// node content/gate.mjs record SLUG critic|viewer-frames|inspector ready|fix   (after the agent's report is saved)
 // node content/gate.mjs fixed SLUG critic "must 1: what changed..."               (the plan was corrected after the critic; no second critic)
-// node content/gate.mjs auto SLUG "the user's own words"                           ("make everything now": the viewer's report opens C and D)
-// node content/gate.mjs approve SLUG A|B|C|D "the user's own words" [--small]      (--small: a change the user asked for)
-// node content/gate.mjs require SLUG A|B|C|D                                       (render scripts call this; exit 1 = stop)
-// node content/gate.mjs round SLUG plan|hook|frames                                (counts correction rounds; exit 1 after 1)
+// node content/gate.mjs auto SLUG "the user's own words"                           ("make everything now": the reports open D)
+// node content/gate.mjs approve SLUG A|B|D "the user's own words" [--small]      (--small: a change the user asked for)
+// node content/gate.mjs require SLUG A|B|D                                       (render scripts call this; exit 1 = stop)
+// node content/gate.mjs round SLUG plan|frames                                (counts correction rounds; exit 1 after 1)
 // node content/gate.mjs adopt SLUG "why"                                           (a video made before the gates)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,11 +16,11 @@ import {fileURLToPath} from 'node:url';
 import {review as reviewShots} from './shots.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const GATES = {A: 'topic and facts', B: 'scenes', C: 'hook', D: 'frames'};
-const REVIEW = {B: ['critic'], C: ['viewer-hook'], D: ['viewer-frames', 'inspector']};   // the reports each gate needs
-const REPORT = {critic: 'review.md', 'viewer-hook': 'viewer-hook.md', 'viewer-frames': 'viewer-frames.md', inspector: 'inspector.md'};
+const GATES = {A: 'topic and facts', B: 'scenes', D: 'film'};   // there was a C (hook): the user wants to judge the whole film, not 3 seconds
+const REVIEW = {B: ['critic'], D: ['viewer-frames', 'inspector']};   // the reports each gate needs
+const REPORT = {critic: 'review.md', 'viewer-frames': 'viewer-frames.md', inspector: 'inspector.md'};
 const MAX_ROUNDS = 1;   // a second round cost as much as the first and found almost nothing
-const STAGE = {C: 'hook', D: 'frames'};
+const STAGE = {D: 'frames'};
 const stop = (m) => { console.error(`GATE: ${m}`); process.exit(1); };
 
 const [cmd, rawSlug, arg, ...rest] = process.argv.slice(2);
@@ -80,7 +80,7 @@ if (cmd === 'new') {
   console.log(`adopted ${slug}: made before the gates`);
 } else if (cmd === 'record') {
   const s = load(), verdict = rest[0];
-  if (!REPORT[arg] || !['ready', 'fix'].includes(verdict)) stop('usage: record SLUG critic|viewer-hook|viewer-frames|inspector ready|fix');
+  if (!REPORT[arg] || !['ready', 'fix'].includes(verdict)) stop('usage: record SLUG critic|viewer-frames|inspector ready|fix');
   if (!has(REPORT[arg])) stop(`save the report in content/${slug}/${REPORT[arg]} first`);
   s.reviews[arg] = {verdict, plan: planHash(), report: hash(REPORT[arg]), at: now()};
   const g = Object.keys(STAGE).find((k) => k in STAGE && REVIEW[k].includes(arg));
@@ -111,10 +111,10 @@ if (cmd === 'new') {
   const p = problem(s, 'B');
   if (p) stop(p);
   s.auto = {words: arg, at: now()};
-  save(s); console.log('the viewer\'s report now opens gates C and D');
+  save(s); console.log('the reports now open gate D');
 } else if (cmd === 'approve') {
   const s = load(), small = rest.includes('--small'), words = rest.find((r) => r !== '--small');
-  if (!GATES[arg]) stop('gate must be A, B, C or D');
+  if (!GATES[arg]) stop('gate must be A, B or D');
   if (!words?.trim()) stop('write the user\'s own words. No clear yes from the user = no approval');
   const keys = Object.keys(GATES), before = keys[keys.indexOf(arg) - 1];
   if (before) { const p = problem(s, before); if (p) stop(p); }
@@ -137,12 +137,13 @@ if (cmd === 'new') {
   s.gates[arg] = {words, at: now(), ...(small && {small: true}), ...(arg === 'A' && {facts: hash('facts.json')}), ...(arg === 'B' && {plan: planHash()})};
   save(s); console.log(`gate ${arg} (${GATES[arg]}): approved${answers.map(([x, r]) => (r.fixed ? `, corrected after the ${x}: ${r.fixed}` : r.verdict === 'fix' ? `, although the last ${x} verdict was "fix"` : '')).join('')}`);
 } else if (cmd === 'require') {
-  if (!GATES[arg]) stop('gate must be A, B, C or D');
-  const p = problem(load(), arg);
+  const g = arg === 'C' ? 'B' : arg;   // render scripts made before 4.0.0 ask for C before a draft
+  if (!GATES[g]) stop('gate must be A, B or D');
+  const p = problem(load(), g);
   if (p) stop(`${p}. Show the user, wait for a clear yes, then: node content/gate.mjs approve ${slug} ...`);
-  console.log(`gates up to ${arg}: ok`);
+  console.log(`gates up to ${g}: ok`);
 } else if (cmd === 'round') {
-  if (!['plan', 'hook', 'frames'].includes(arg)) stop('usage: round SLUG plan|hook|frames');
+  if (!['plan', 'frames'].includes(arg)) stop('usage: round SLUG plan|frames');
   const s = load();
   const n = (s.rounds[arg] ?? 0) + 1;
   if (n > MAX_ROUNDS) stop(`${arg}: the ${MAX_ROUNDS} correction round is used. Stop, show the user the best try and ask`);

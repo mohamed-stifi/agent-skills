@@ -1,5 +1,8 @@
 # Changelog — pixel-sim-short
 
+## 1.7.1 — 2026-12-30
+- With `content-studio` 4, `--sheet` and `--draft` need the approved script (gate B), no longer an approved hook.
+
 ## 1.7.0 — 2026-12-29
 - `add_fx.sh` and `<Fx>`: 244 pixel effects from pixelfx (MIT) at one reviewed version, refused when its content differs. `references/effects.md`.
 - `"autoSfx": false` in `episode.json`: only the sounds that the script names.
