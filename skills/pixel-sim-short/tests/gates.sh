@@ -78,7 +78,8 @@ text_gates() {
   mkdir -p gatedir; echo 'console.error("GATE: asked "+process.argv.slice(2).join(" ")); process.exit(1)' >gatedir/gate.mjs
   export CONTENT_GATE=gatedir/gate.mjs
   expect fail "asked require t B" "the hook is not drawn before the scenes are approved" bash scripts/hook.sh t
-  expect fail "asked require t C" "the sheet is not drawn before the hook is approved" bash scripts/render.sh t --sheet
+  expect fail "asked require t B" "the sheet is not drawn before the scenes are approved" bash scripts/render.sh t --sheet
+  expect fail "asked require t B" "the draft of the film is not drawn before the scenes are approved" bash scripts/render.sh t --draft
   expect fail "asked require t D" "the video is not drawn before the frames are approved" bash scripts/render.sh t
   expect fail "asked require t D" "a part is not drawn before the frames are approved" bash scripts/render.sh t --beat a
   unset CONTENT_GATE

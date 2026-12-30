@@ -1,5 +1,11 @@
 # Changelog — content-studio
 
+## 4.0.0 — 2026-12-30
+The user was asked to approve 3 seconds before seeing the film. They want to judge the whole film once.
+- Gate C (hook) is gone. After the script is approved, the whole film is drawn as a draft; the hook is measured on it.
+- Usage change: `approve SLUG C`, `record SLUG viewer-hook` and `round SLUG hook` no longer exist. Run `start.sh` again in an old project.
+  A render script from before still works: `require SLUG C` now asks for the script (B).
+
 ## 3.1.0 — 2026-12-30
 `stats` gave a table and one fix. The user wanted to know why, and what to try next.
 - `stats` now says what happened, on a dashboard: all platforms, one video or one platform.

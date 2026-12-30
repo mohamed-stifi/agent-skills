@@ -3,7 +3,7 @@ name: content-studio
 description: Runs a short-video channel (TikTok, Reels, Shorts, Facebook) in any niche with separate commands - stats dashboard, insights (why, what to change, hypotheses to test), rivals, topics, study a reference video, script (shot by shot, checked by a program), critique, make, change, platforms, learn. Use when the user starts a content page, has an idea for a video, asks for the next video, a script or storyboard, a critique, page statistics, why a video or a platform does badly, competitors, settings per platform, wants to learn from another video, or says that a mistake must not happen again. It chooses a style skill (pixel-sim-short, explainer-short...) for the drawing.
 argument-hint: "[stats | insights | rivals | topics | study | script | critique | make | change | platforms | learn] [video or idea]"
 metadata:
-  version: "3.1.0"
+  version: "4.0.0"
   author: mohamed-stifi
 ---
 
@@ -20,7 +20,7 @@ One command does one job, then stops. `SKILL` = this folder. `PROJECT` = the cha
 | `study` | to learn from a video that worked | `commands/study.md` | 1 |
 | `script` | the complete film on paper: every shot, camera, event, text and sound | `commands/script.md` | 4 |
 | `critique` | one hard judgement of an idea, plan, hook or film | `commands/critique.md` | 2 |
-| `make` | the finished video | `commands/make.md` | 10 |
+| `make` | the finished video | `commands/make.md` | 8 |
 | `change` | a small edit | `commands/change.md` | 2 |
 | `platforms` | text, settings and one test for each platform | `commands/platforms.md` | 0 |
 | `learn` | a mistake or a remark never to come back | `commands/learn.md` | 0 |
