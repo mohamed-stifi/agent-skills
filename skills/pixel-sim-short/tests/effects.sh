@@ -23,9 +23,9 @@ add bad; is "a changed package is refused" $? 1
 # which approval does each way of drawing need?
 echo 'console.log("ASKED " + process.argv[4]); process.exit(1)' >"$T/gate.mjs"
 asked() { (cd "$T/studio" && CONTENT_GATE="$T/gate.mjs" bash scripts/render.sh v "$@" 2>&1 | grep ASKED); }
-is "a draft needs the hook approved" "$(asked --draft)" "ASKED C"
-is "a draft of one part too" "$(asked --draft --beat a)" "ASKED C"
-is "a sheet too" "$(asked --sheet)" "ASKED C"
+is "a draft needs the script approved" "$(asked --draft)" "ASKED B"
+is "a draft of one part too" "$(asked --draft --beat a)" "ASKED B"
+is "a sheet too" "$(asked --sheet)" "ASKED B"
 is "the final film needs the frames approved" "$(asked)" "ASKED D"
 is "without the approval nothing is drawn" "$(cd "$T/studio" && CONTENT_GATE="$T/gate.mjs" bash scripts/render.sh v 2>&1 | wc -l | tr -d " ")" 1
 is "a part of the final film too" "$(asked --beat a)" "ASKED D"
